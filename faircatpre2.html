@@ -1,0 +1,464 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<script id="pre2-fresh-reset-all">
+(function(){
+  var params = new URLSearchParams(location.search);
+  if (params.get("fresh") !== "1") return;
+  var file = (location.pathname.split(/[\\/]/).pop() || "").replace(/\.html?$/i, "").toLowerCase();
+  var aliases = [file, file.replace(/pre2$/i, ""), file.replace(/^cat/, ""), file.replace(/^orderstackcat/, "orderstackcat")].filter(Boolean);
+  try {
+    Object.keys(localStorage).forEach(function(k){
+      var lk = k.toLowerCase();
+      if (aliases.some(function(a){ return a && lk.indexOf(a) >= 0; })) localStorage.removeItem(k);
+    });
+  } catch(e) {}
+  params.delete("fresh");
+  var qs = params.toString();
+  history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+})();
+</script>
+
+
+
+
+<script id="pre2-fresh-start-reset">
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  if (params.get("fresh") !== "1") return;
+  ["faircat-p26-state-v1"].forEach(function(key){ localStorage.removeItem(key); });
+  params.delete("fresh");
+  var next = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+  window.history.replaceState(null, "", next);
+})();
+</script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FairCatPre2</title>
+  <style>
+    :root{--ink:#242424;--blue:#123f68;--sky:#eef8ff;--yellow:#fff6bd;--green:#c9f5c8}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Century Gothic","Trebuchet MS",Arial,sans-serif;background:#eef8fd;color:var(--ink);font-weight:700}
+    button,select,input,textarea{font:inherit}
+    .hidden{display:none!important}
+    .start{min-height:100vh;padding:8px;background:#f6fbff;display:grid;place-items:start center;overflow:hidden}
+    .start-card{width:min(1160px,100%);background:white;border:4px solid var(--ink);box-shadow:5px 5px 0 #b7dbf0;padding:8px}
+    .start-title{display:flex;gap:14px;align-items:center}.logo{width:64px;height:64px;object-fit:contain}.start-title h1{font-size:34px;margin:0;color:var(--blue)}
+    .start-row{display:grid;grid-template-columns:1fr 150px 130px;gap:8px;margin:6px 0}.pre2-start-row{grid-template-columns:1fr 150px}.start-row label{display:grid;gap:4px}.start-row input,.start-row select{border:3px solid var(--ink);padding:6px;background:white}.primary{border:3px solid var(--ink);background:var(--green);font-weight:900}
+    .code-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.code-choice{position:relative;border:0;background:transparent;height:104px;min-height:104px;display:grid;place-items:center;cursor:pointer;padding:0}.code-choice img{width:100px;height:100px;min-height:100px;object-fit:fill}.code-choice span{position:absolute;font-size:28px;font-weight:900;color:#101820;text-shadow:0 2px 0 white}.code-choice.selected{outline:5px solid #10b45d;border-radius:999px}
+    .layout{min-height:100vh;display:grid;grid-template-columns:250px 1fr;gap:8px;padding:8px}.admin{background:white;border:4px solid var(--ink);box-shadow:6px 6px 0 #b7dbf0;padding:10px;display:grid;gap:8px;align-content:start;max-height:calc(100vh - 16px);overflow:auto}.admin h2{margin:0;color:var(--blue)}.status{display:grid;grid-template-columns:1fr auto;gap:5px;border-bottom:1px solid #c5d6e2;padding-bottom:6px}.admin select,.admin textarea,.admin input{width:100%;border:3px solid var(--ink);padding:8px;background:white}.admin textarea{min-height:58px}.admin button,.top button{border:3px solid var(--ink);background:#e6f5ff;padding:8px;font-weight:900}.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px}.check{border:1px solid #8aa7c4;background:#f8fcff;padding:5px;display:flex;gap:5px;align-items:center}
+    .main{display:grid;grid-template-rows:auto 1fr;gap:8px}.top{background:white;border:4px solid var(--ink);box-shadow:6px 6px 0 #b7dbf0;padding:8px}.prompt-line{display:flex;align-items:center;gap:10px}.prompt{flex:1;border:3px solid var(--ink);border-radius:10px;padding:8px 12px;font-size:clamp(18px,2vw,25px)}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.controls select{border:3px solid var(--ink);padding:8px;background:white}
+    .work{background:#f8fdff;border:4px solid #8dbce0;padding:10px;display:grid;gap:10px;align-content:start;overflow:hidden}.mini{display:flex;justify-content:space-between;gap:8px;font-size:13px}.question{border:4px solid var(--ink);background:var(--yellow);padding:8px 12px;font-size:26px;text-align:center}
+    .compare-board{width:min(820px,100%);margin:0 auto;background:white;border:4px solid var(--ink);box-shadow:6px 6px 0 #b7dbf0;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.column{display:grid;gap:12px}.row{display:grid;grid-template-columns:1fr 86px 1fr;gap:12px;align-items:center}.num{font-size:34px;font-weight:900;text-align:center}.cmp{border:4px solid var(--ink);background:#fff7b5;min-height:58px;font-size:34px;font-weight:900;text-align:center}.cmp.correct{background:#d6ffd7}.cmp.wrong{background:#ffd8d8}.feedback{border:3px solid var(--ink);background:#fff7c9;padding:8px;text-align:center;font-size:19px}
+    form[hidden]{display:none}
+    @media(max-width:980px){.layout{grid-template-columns:1fr}.admin{order:2;max-height:none}.compare-board{grid-template-columns:1fr}}
+    @media(max-width:640px){.start-row{grid-template-columns:1fr}.code-grid{grid-template-columns:1fr}.code-choice{height:270px;min-height:270px}.code-choice img{width:260px;height:260px;min-height:260px}.row{grid-template-columns:1fr 74px 1fr}.num{font-size:28px}.cmp{font-size:28px}}</style>
+
+<script id="single-entry-guard">
+(function(){
+  var params=new URLSearchParams(location.search);
+  var sid=params.get("student_id") || sessionStorage.getItem("pre2StudentId") || localStorage.getItem("pre2StudentId") || "";
+  if(!sid){ location.replace("index.html"); return; }
+  document.documentElement.classList.add("single-entry-mode");
+})();
+</script>
+<style id="single-entry-hide">
+.single-entry-mode #startScreen,
+.single-entry-mode .start { display:none !important; }
+</style>
+
+</head>
+<body>
+<div id="startScreen" class="start"><form id="startForm" class="start-card"><div class="start-title"><img class="logo" src="big-bear-math-logo.png" alt="Big Bear Math logo"><div><h1>FairCatPre2</h1><strong>Choose your button code, then compare each pair of numbers.</strong></div></div><div class="start-row pre2-start-row"><label>Student Code<input id="studentCode" readonly placeholder="Choose a button below"></label><button class="primary" type="submit">Start</button></div><div id="codeGrid" class="code-grid"></div></form></div>
+<div id="app" class="layout hidden">
+  <aside class="admin"><h2>FairCatPre2</h2><div class="status"><span>Student</span><strong id="studentStatus">--</strong><span>Grade</span><strong id="gradeStatus">--</strong><span>Total timer</span><strong id="totalTimer">00:00</strong><span>Page timer</span><strong id="pageTimer">00:00</strong><span>Page</span><strong id="pageStatus">1 / 20</strong><span>Attempts</span><strong id="attemptStatus">0</strong></div><label>Teacher Support<select id="teacherSupport"><option>Independent</option><option>Prompt</option><option>Guided</option><option>Modeled</option></select></label><label>Assessment Type<select id="assessmentType"><option>Formative</option><option>Summative</option></select></label><button id="logHelp" type="button">Log Help</button><strong>Quick Comments</strong><div class="checks"><label class="check"><input type="checkbox" data-quick="Careful">Careful</label><label class="check"><input type="checkbox" data-quick="Prompt">Prompt</label><label class="check"><input type="checkbox" data-quick="Explain">Explain</label><label class="check"><input type="checkbox" data-quick="Retry">Retry</label></div><strong>Strategy Data</strong><div class="checks"><label class="check"><input type="checkbox" data-strategy="Compared tens">Compared tens</label><label class="check"><input type="checkbox" data-strategy="Compared ones">Compared ones</label><label class="check"><input type="checkbox" data-strategy="Equal check">Equal check</label><label class="check"><input type="checkbox" data-strategy="Self corrected">Self corrected</label></div><label>Teacher Comments<textarea id="teacherComments" placeholder="Hidden teacher note"></textarea></label><label>Student Reflection<textarea id="studentReflection" placeholder="Student reflection"></textarea></label><button id="pdpReport" type="button">PDP Report</button><button id="pdfSnaps" type="button">PDF Snaps</button><button id="resetBtn" type="button">Reset</button></aside>
+  <main class="main"><header class="top">
+
+
+<div class="prompt-line"><img class="logo" src="big-bear-math-logo.png" alt="Big Bear Math logo"><div id="promptText" class="prompt">Choose <, >, or = for each pair of numbers.</div></div><div class="controls"><button id="backBtn" type="button">Back</button><button id="nextBtn" type="button">Next</button><select id="pageSelect"></select><button id="checkPage" type="button">Check Page</button><button id="submitWork" type="submit" form="netlifySubmissionForm">Submit</button></div></header><section class="work"><div class="mini"><span>Project ID: P26-FAIRCATPRE2</span><span>Barcode: FAIRCATPRE2-1</span></div><div id="questionText" class="question">Compare the numbers.</div><div id="compareBoard" class="compare-board"></div><div id="feedback" class="feedback">Choose a symbol for each pair, then check the page.</div></section></main>
+</div>
+<form id="netlifySubmissionForm" name="faircatpre2" method="POST" data-netlify="true" netlify action="index.html?finished=faircatpre2.html#finished" hidden enctype="application/x-www-form-urlencoded"><input type="hidden" name="form-name" value="faircatpre2"><input id="netlifyStudentId" type="hidden" name="student_id"><input id="netlifyGrade" type="hidden" name="student_grade"><input id="netlifyFinishedAt" type="hidden" name="finished_at"><input id="netlifyTeacherSubmissionComment" type="hidden" name="teacher_submission_comment"><textarea id="netlifySummary" name="summary_json"></textarea><textarea id="netlifyPages" name="pages_json"></textarea><textarea id="netlifyInteractions" name="interactions_json"></textarea></form>
+<script>
+const PROJECT_ID="FairCatPre2",PROJECT_CODE="P26-FAIRCATPRE2",TEACHER_CODE="259",STORAGE_KEY="faircatpre2-p26-state-v1";
+const codeButtons=["1847","7128","4561","1472","9350","2684","5093","6217","8034","3905","2749","8156","6420","5308","9712","1086","3497","7862","2059","4618","9270","6831","7504","3129"];
+const id=v=>document.getElementById(v),el={startScreen:id("startScreen"),app:id("app"),startForm:id("startForm"),studentCode:id("studentCode"),gradeLevel:{value:""},codeGrid:id("codeGrid"),studentStatus:id("studentStatus"),gradeStatus:id("gradeStatus"),totalTimer:id("totalTimer"),pageTimer:id("pageTimer"),pageStatus:id("pageStatus"),attemptStatus:id("attemptStatus"),teacherSupport:id("teacherSupport"),assessmentType:id("assessmentType"),teacherComments:id("teacherComments"),studentReflection:id("studentReflection"),logHelp:id("logHelp"),pdpReport:id("pdpReport"),pdfSnaps:id("pdfSnaps"),resetBtn:id("resetBtn"),backBtn:id("backBtn"),nextBtn:id("nextBtn"),pageSelect:id("pageSelect"),checkPage:id("checkPage"),questionText:id("questionText"),compareBoard:id("compareBoard"),feedback:id("feedback"),netlifyForm:id("netlifySubmissionForm")};
+localStorage.removeItem(STORAGE_KEY);let pageIndex=0,pageStartedAt=Date.now(),submitReady=false;
+function symbol(a,b){return a>b?">":a<b?"<":"="}function pair(seed,i){let a=(seed*17+i*23)%98+1,b=(seed*29+i*11)%98+1;if(i%6===0)b=a;return{left:a,right:b,correct:symbol(a,b),answer:""}}function makePage(_,i){return{page:i+1,pairs:Array.from({length:6},(_,j)=>pair(i+2,j)),isCorrect:false,attempts:0,firstAttemptSeconds:null,timeToCorrectSeconds:null,timeBetweenAttempts:[],lastAttemptSeconds:null,pageSeconds:0,teacherSupport:"Independent",assessmentType:"Formative",teacherComments:"",quickComments:[],strategyData:[],reflection:"",helpCount:0,helpHistory:[],answerRecord:"",correctAnswer:""}}
+function freshState(){return{studentId:"",grade:"",startedAt:Date.now(),finishedAt:"",totalSeconds:0,teacherSubmissionComment:"",pages:Array.from({length:1},makePage),interactions:[]}}function loadState(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))}catch(e){return null}}let state=loadState()||freshState();function store(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}function currentPage(){return state.pages[pageIndex]}function formatTime(s){s=Math.max(0,Math.floor(s||0));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}function totalSeconds(){return Math.floor((Date.now()-state.startedAt)/1000)}function recordInteraction(type,detail){state.interactions.push({at:new Date().toISOString(),page:pageIndex+1,type,detail})}
+function renderCodes(){el.codeGrid.innerHTML=codeButtons.map(code=>'<button type="button" class="code-choice '+(el.studentCode.value===code?"selected":"")+'" data-code="'+code+'"><img src="student-code-round-button.png" alt="Round student code button"><span>'+code+'</span></button>').join("");el.codeGrid.querySelectorAll("[data-code]").forEach(b=>b.onclick=()=>{el.studentCode.value=b.dataset.code;recordInteraction("student-code-button",{code:b.dataset.code});renderCodes()})}
+function answerRecord(p){return p.pairs.map(x=>x.left+" "+(x.answer||"?")+" "+x.right).join("; ")}function correctAnswer(p){return p.pairs.map(x=>x.left+" "+x.correct+" "+x.right).join("; ")}function pageIsCorrect(p){return p.pairs.every(x=>x.answer===x.correct)}
+function renderPageOptions(){el.pageSelect.innerHTML="";state.pages.forEach((p,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent="Page "+(i+1);el.pageSelect.appendChild(o)})}
+function render(){const p=currentPage();el.startScreen.classList.toggle("hidden",!!state.studentId);el.app.classList.toggle("hidden",!state.studentId);el.studentStatus.textContent=state.studentId||"--";el.gradeStatus.textContent="--";el.pageStatus.textContent=(pageIndex+1)+" / "+state.pages.length;el.attemptStatus.textContent=String(p.attempts);el.pageSelect.value=String(pageIndex);el.questionText.textContent="Page "+(pageIndex+1)+": Choose <, >, or = for each comparison.";renderBoard(p);hydrateAdmin();el.feedback.textContent=p.isCorrect?"This page is complete.":"Choose a symbol for each pair, then check the page."}
+function renderBoard(p){el.compareBoard.innerHTML='<div class="column">'+p.pairs.slice(0,3).map((x,i)=>rowHtml(x,i)).join("")+'</div><div class="column">'+p.pairs.slice(3).map((x,i)=>rowHtml(x,i+3)).join("")+'</div>';el.compareBoard.querySelectorAll("[data-pair]").forEach(s=>s.onchange=()=>{const p=currentPage(),idx=Number(s.dataset.pair);p.pairs[idx].answer=s.value;p.isCorrect=false;p.answerRecord=answerRecord(p);recordInteraction("selection",{pair:idx,value:s.value,left:p.pairs[idx].left,right:p.pairs[idx].right});render();store()})}
+function rowHtml(x,i){const cls=x.answer?(x.answer===x.correct?" correct":" wrong"):"";return '<div class="row"><div class="num">'+x.left+'</div><select class="cmp'+cls+'" data-pair="'+i+'"><option value="">?</option><option value="<">&lt;</option><option value=">">&gt;</option><option value="=">=</option></select><div class="num">'+x.right+'</div></div>'.replace('value="'+(x.answer||"__none__")+'"','value="'+(x.answer||"__none__")+'" selected')}
+function savePageTime(){const p=currentPage();p.pageSeconds+=Math.floor((Date.now()-pageStartedAt)/1000);pageStartedAt=Date.now()}function goToPage(i){if(i<0||i>=state.pages.length)return;saveAdminInput();savePageTime();pageIndex=i;pageStartedAt=Date.now();recordInteraction("page-nav",{page:pageIndex+1});render();store()}function saveAdminInput(){const p=currentPage();p.teacherSupport=el.teacherSupport.value;p.assessmentType=el.assessmentType.value;p.teacherComments=el.teacherComments.value;p.reflection=el.studentReflection.value;p.quickComments=[...document.querySelectorAll("[data-quick]:checked")].map(x=>x.dataset.quick);p.strategyData=[...document.querySelectorAll("[data-strategy]:checked")].map(x=>x.dataset.strategy)}function hydrateAdmin(){const p=currentPage();el.teacherSupport.value=p.teacherSupport;el.assessmentType.value=p.assessmentType;el.teacherComments.value=p.teacherComments;el.studentReflection.value=p.reflection;document.querySelectorAll("[data-quick]").forEach(x=>x.checked=p.quickComments.includes(x.dataset.quick));document.querySelectorAll("[data-strategy]").forEach(x=>x.checked=p.strategyData.includes(x.dataset.strategy))}
+function checkPage(){const p=currentPage(),now=totalSeconds();p.attempts++;if(p.firstAttemptSeconds===null)p.firstAttemptSeconds=now;if(p.lastAttemptSeconds!==null)p.timeBetweenAttempts.push(now-p.lastAttemptSeconds);p.lastAttemptSeconds=now;p.answerRecord=answerRecord(p);p.correctAnswer=correctAnswer(p);p.isCorrect=pageIsCorrect(p);if(p.isCorrect&&p.timeToCorrectSeconds===null)p.timeToCorrectSeconds=now;recordInteraction("check-page",{correct:p.isCorrect,answer:p.answerRecord,correctAnswer:p.correctAnswer});saveAdminInput();render();store()}function logHelp(){const p=currentPage();p.helpCount++;p.helpHistory.push({at:new Date().toISOString(),support:el.teacherSupport.value});recordInteraction("teacher-help",{count:p.helpCount});store()}function updateTimers(){el.totalTimer.textContent=formatTime(totalSeconds());el.pageTimer.textContent=formatTime(Math.floor((Date.now()-pageStartedAt)/1000))}
+function fillNetlifyFields(){saveAdminInput();savePageTime();state.totalSeconds=totalSeconds();id("netlifyStudentId").value=state.studentId;id("netlifyGrade").value=state.grade;id("netlifyFinishedAt").value=state.finishedAt||"";id("netlifyTeacherSubmissionComment").value=state.teacherSubmissionComment||"";id("netlifySummary").value=JSON.stringify({project:PROJECT_ID,projectId:PROJECT_CODE,studentId:state.studentId,grade:state.grade,totalSeconds:state.totalSeconds,totalTime:formatTime(state.totalSeconds),pageCount:state.pages.length,pagesCorrect:state.pages.filter(pageIsCorrect).length,finishedAt:state.finishedAt||"",teacherSubmissionComment:state.teacherSubmissionComment||""});id("netlifyPages").value=JSON.stringify(state.pages.map(p=>{p.answerRecord=answerRecord(p);p.correctAnswer=correctAnswer(p);p.isCorrect=pageIsCorrect(p);return{page:p.page,question:"Compare numbers with < > =",answer:p.answerRecord,correctAnswer:p.correctAnswer,correct:p.isCorrect?"Yes":"No",attempts:p.attempts,firstAttemptSeconds:p.firstAttemptSeconds,timeToCorrectSeconds:p.timeToCorrectSeconds,timeBetweenAttempts:p.timeBetweenAttempts,timeOnPageSeconds:p.pageSeconds,teacherSupport:p.teacherSupport,assessmentType:p.assessmentType,teacherComments:p.teacherComments,quickComments:p.quickComments,strategyData:p.strategyData,reflection:p.reflection,helpCount:p.helpCount,helpHistory:p.helpHistory}}));id("netlifyInteractions").value=JSON.stringify(state.interactions);store()}
+function submitWork(e){if(submitReady){submitReady=false;return}e.preventDefault();saveAdminInput();checkPage();if(!confirm("Submit this work now?")){recordInteraction("submit-cancelled",{});store();return}state.teacherSubmissionComment="";state.finishedAt=new Date().toISOString();recordInteraction("submit",{complete:state.pages.every(pageIsCorrect)});fillNetlifyFields();localStorage.setItem("pre2-finished-faircatpre2.html","1");if(location.protocol==="file:"){location.href="index.html?finished=faircatpre2.html#finished";return}submitReady=true;el.netlifyForm.requestSubmit()}function reportHtml(kind){fillNetlifyFields();const esc=v=>String(v??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));const rows=state.pages.map(p=>'<tr><td>'+p.page+'</td><td>'+esc(answerRecord(p))+'</td><td>'+esc(correctAnswer(p))+'</td><td class="'+(pageIsCorrect(p)?"yes":"no")+'">'+(pageIsCorrect(p)?"Yes":"No")+'</td><td>'+formatTime(p.pageSeconds)+'</td><td>'+p.attempts+'</td><td>'+esc(p.teacherSupport)+'</td><td>'+esc(p.teacherComments||"")+'</td></tr>').join("");return '<!doctype html><html><head><title>'+PROJECT_ID+' '+kind+'</title><style>body{font-family:Arial,sans-serif;font-size:14px;margin:18px}h1{color:#123f68;font-size:30px;border-bottom:4px solid #123f68}.summary{background:#fff6bd;border:2px solid #222;padding:10px;margin-bottom:12px}table{width:100%;border-collapse:collapse;table-layout:fixed}th{background:#123f68;color:white;padding:7px}td{border:1px solid #9fb5ca;padding:6px;vertical-align:top;word-wrap:break-word}tr:nth-child(even){background:#f2f7fb}.yes{color:#087a2d;font-weight:900}.no{color:#a90000;font-weight:900}</style></head><body><h1>'+PROJECT_ID+' '+kind+'</h1><div class="summary"><strong>Student:</strong> '+esc(state.studentId)+' &nbsp; <strong>Grade:</strong> '+esc(state.grade)+' &nbsp; <strong>Total Time:</strong> '+formatTime(state.totalSeconds)+'</div><table><thead><tr><th>Page</th><th>Student Answers</th><th>Correct Answers</th><th>Correct</th><th>Time</th><th>Attempts</th><th>Support</th><th>Teacher Comments</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>'}function openReport(kind,needsCode){if(needsCode&&prompt("Teacher code required to view report:")!==TEACHER_CODE)return;const w=window.open("","_blank");w.document.write(reportHtml(kind));w.document.close();recordInteraction("pdf-report",{kind});store()}function resetWork(){if(!confirm("Reset FairCatPre2 work?"))return;localStorage.removeItem(STORAGE_KEY);state=freshState();pageIndex=0;pageStartedAt=Date.now();el.studentCode.value="";renderCodes();render()}
+el.startForm.onsubmit=e=>{e.preventDefault();const chosen=el.studentCode.value.trim();if(!chosen){alert("Choose one button code first.");return}state.studentId=chosen;state.grade="";state.startedAt=Date.now();recordInteraction("student-start",{studentId:state.studentId,grade:state.grade});render();store()};[el.teacherSupport,el.assessmentType].forEach(input=>input.onchange=()=>{saveAdminInput();recordInteraction("changed-value",{field:input.id,value:input.value});store()});[el.teacherComments,el.studentReflection].forEach(input=>input.oninput=()=>{saveAdminInput();recordInteraction("changed-value",{field:input.id,value:input.value});store()});document.querySelectorAll("[data-quick],[data-strategy]").forEach(input=>input.onchange=()=>{saveAdminInput();recordInteraction("changed-value",{field:input.dataset.quick||input.dataset.strategy,checked:input.checked});store()});el.backBtn.onclick=()=>goToPage(pageIndex-1);el.nextBtn.onclick=()=>goToPage(pageIndex+1);el.pageSelect.onchange=e=>goToPage(Number(e.target.value));el.checkPage.onclick=checkPage;el.logHelp.onclick=logHelp;el.resetBtn.onclick=resetWork;el.pdpReport.onclick=()=>openReport("PDP Report",false);el.pdfSnaps.onclick=()=>openReport("PDF Snaps",false);
+
+function p26SubmitOnly(event){
+  if(!confirm("Are you sure you want to submit your work?")){ event.preventDefault(); return; }
+  try{ if(typeof saveAdmin==="function") saveAdmin(); }catch(e){}
+  try{ if(typeof saveAdminFields==="function") saveAdminFields(); }catch(e){}
+  try{ if(typeof saveAdminInput==="function") saveAdminInput({target: document.getElementById("teacherComments")}); }catch(e){}
+  try{ if(typeof savePageAdmin==="function") savePageAdmin(); }catch(e){}
+  try{ if(typeof saveTime==="function") saveTime(); }catch(e){}
+  try{ if(typeof savePageTime==="function") savePageTime(); }catch(e){}
+  try{ if(typeof state!=="undefined" && state){ state.finishedAt = new Date().toISOString(); } }catch(e){}
+  try{ if(typeof recordInteraction==="function") recordInteraction("submit", { normalPost:true }); }catch(e){}
+  try{ if(typeof fillNetlifyFields==="function") fillNetlifyFields(); }catch(e){}
+  try{ if(typeof fillNetlify==="function") fillNetlify(); }catch(e){}
+  try{ if(typeof syncHiddenFields==="function") syncHiddenFields(); }catch(e){}
+  try{ if(typeof store==="function") store(); }catch(e){}
+  try{ if(typeof saveState==="function") saveState(); }catch(e){}
+}
+
+el.netlifyForm.addEventListener("submit", p26SubmitOnly);renderPageOptions();renderCodes();render();setInterval(updateTimers,1000);
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- PRE2_UNIFORM_ENTRY_START -->
+<style>
+  #startScreen, .start-screen, .start {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+    min-height: 100vh !important;
+    height: 100vh !important;
+    padding: 10px !important;
+    overflow: hidden !important;
+    display: grid !important;
+    place-items: center !important;
+    background: #eef8ff !important;
+  }
+  #startScreen.hidden, .start-screen.hidden, .start.hidden {
+    display: none !important;
+  }
+  #startScreen .start-card, .start-screen .start-card, .start .start-card,
+  #startScreen form, .start-screen form, .start form {
+    width: min(1080px, 98vw) !important;
+    max-height: 96vh !important;
+    overflow: hidden !important;
+    border: 4px solid #202020 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 8px 8px 0 #a9d8ef !important;
+    padding: 12px !important;
+    display: grid !important;
+    grid-template-columns: 260px 1fr !important;
+    grid-template-rows: auto 1fr !important;
+    gap: 10px 14px !important;
+    align-items: start !important;
+  }
+  #startScreen .title, #startScreen .start-title,
+  .start-screen .title, .start-screen .start-title,
+  .start .title, .start .start-title {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 0 0 8px 0 !important;
+    border-bottom: 4px solid #202020 !important;
+  }
+  #startScreen .title img, #startScreen .start-title img,
+  .start-screen .title img, .start-screen .start-title img,
+  .start .title img, .start .start-title img {
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    object-fit: contain !important;
+  }
+  #startScreen h1, .start-screen h1, .start h1 {
+    font-size: clamp(32px, 5vw, 50px) !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    color: #202020 !important;
+  }
+  #startScreen .entry-left, .start-screen .entry-left, .start .entry-left,
+  #startScreen .start-row, .start-screen .start-row, .start .start-row {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    align-content: start !important;
+  }
+  #startScreen label, .start-screen label, .start label {
+    font-size: 22px !important;
+    font-weight: 900 !important;
+    display: grid !important;
+    gap: 5px !important;
+  }
+  #studentCode {
+    width: 100% !important;
+    height: 58px !important;
+    border: 4px solid #202020 !important;
+    background: #fff !important;
+    font-size: 32px !important;
+    font-weight: 900 !important;
+    text-align: center !important;
+  }
+  #startScreen #gradeLevel, .start-screen #gradeLevel, .start #gradeLevel,
+  #startScreen label:has(#gradeLevel), .start-screen label:has(#gradeLevel), .start label:has(#gradeLevel),
+  #startScreen #startBtn, .start-screen #startBtn, .start #startBtn,
+  #startScreen button[type="submit"], .start-screen button[type="submit"], .start button[type="submit"],
+  #startScreen .hint, .start-screen .hint, .start .hint {
+    display: none !important;
+  }
+  #codeGrid, .code-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(90px, 1fr)) !important;
+    gap: 8px !important;
+    align-content: start !important;
+    overflow: hidden !important;
+  }
+  #startScreen .pre2-entry-number,
+  #startScreen .code-choice,
+  #startScreen .code-btn,
+  #startScreen .car-choice,
+  .start-screen .pre2-entry-number,
+  .start-screen .code-choice,
+  .start-screen .code-btn,
+  .start-screen .car-choice,
+  .start .pre2-entry-number,
+  .start .code-choice,
+  .start .code-btn,
+  .start .car-choice {
+    appearance: none !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    font-size: clamp(25px, 3vw, 36px) !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    color: #111 !important;
+    cursor: pointer !important;
+    display: grid !important;
+    place-items: center !important;
+    text-align: center !important;
+  }
+  #startScreen .pre2-entry-number:hover,
+  #startScreen .pre2-entry-number.selected,
+  #startScreen .code-choice:hover,
+  #startScreen .code-choice.selected,
+  #startScreen .code-btn:hover,
+  #startScreen .code-btn.selected,
+  #startScreen .car-choice:hover,
+  #startScreen .car-choice.selected {
+    color: #0b6b2f !important;
+    text-decoration: underline !important;
+    outline: none !important;
+  }
+  #startScreen .pre2-entry-number img,
+  #startScreen .code-choice img,
+  #startScreen .code-btn img,
+  #startScreen .car-choice img,
+  #startScreen .pre2-entry-number small,
+  #startScreen .code-choice small,
+  #startScreen .code-btn small,
+  #startScreen .car-choice small,
+  #startScreen .pre2-entry-number span,
+  #startScreen .code-choice span,
+  #startScreen .code-btn span,
+  #startScreen .car-choice span {
+    display: none !important;
+  }
+  @media (max-width: 760px) {
+    #startScreen .start-card, .start-screen .start-card, .start .start-card,
+    #startScreen form, .start-screen form, .start form {
+      grid-template-columns: 210px 1fr !important;
+      padding: 8px !important;
+      gap: 8px !important;
+    }
+    #codeGrid, .code-grid {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 5px !important;
+    }
+    #startScreen .pre2-entry-number,
+    #startScreen .code-choice,
+    #startScreen .code-btn,
+    #startScreen .car-choice {
+      min-height: 35px !important;
+      height: 35px !important;
+      font-size: 23px !important;
+    }
+  }
+</style>
+<script>
+(function(){
+  var CODES = ["1847","7128","4561","1472","9350","2684","5093","6217","8034","3905","2749","8156","6420","5308","9712","1086","3497","7862","2059","4618","9270","6831","7504","3129"];
+  var pre2EnteredThisSession = false;
+  function q(sel, root){ return (root || document).querySelector(sel); }
+  function qa(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function startRoot(){ return q("#startScreen") || q(".start-screen") || q(".start"); }
+  function ensureCodeGrid(root){
+    var grid = q("#codeGrid", root) || q(".code-grid", root);
+    if (!grid) {
+      grid = document.createElement("div");
+      grid.id = "codeGrid";
+      grid.className = "code-grid";
+      (q(".start-card", root) || q("form", root) || root).appendChild(grid);
+    }
+    var buttons = qa(".pre2-entry-number,.code-choice,.code-btn,.car-choice,[data-code]", grid);
+    if (buttons.length !== CODES.length) {
+      grid.innerHTML = "";
+      CODES.forEach(function(code){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pre2-entry-number code-choice";
+        b.dataset.code = code;
+        b.textContent = code;
+        grid.appendChild(b);
+      });
+    } else {
+      buttons.forEach(function(b, i){
+        var code = b.dataset.code || (b.textContent || "").match(/\d{4}/)?.[0] || CODES[i];
+        b.dataset.code = code;
+        b.classList.add("pre2-entry-number");
+        b.textContent = code;
+      });
+    }
+    return grid;
+  }
+  function enterProject(code, root, button){
+    pre2EnteredThisSession = true;
+    var input = q("#studentCode") || q("input[readonly]", root) || q("input", root);
+    if (input) {
+      input.value = code;
+      input.dispatchEvent(new Event("input", { bubbles:true }));
+      input.dispatchEvent(new Event("change", { bubbles:true }));
+    }
+    qa(".pre2-entry-number,.code-choice,.code-btn,.car-choice", root).forEach(function(b){ b.classList.remove("selected"); });
+    if (button) button.classList.add("selected");
+    setTimeout(function(){
+      var app = q("#app");
+      if (app && !app.classList.contains("hidden")) return;
+      var startButton = q("#startBtn", root) || q("button[type=submit]", root);
+      var form = q("#startForm", root) || q("form", root);
+      if (startButton) startButton.click();
+      else if (form) form.dispatchEvent(new Event("submit", { bubbles:true, cancelable:true }));
+      setTimeout(function(){
+        var app = q("#app");
+        if (app && app.classList.contains("hidden")) {
+          app.classList.remove("hidden");
+        }
+        root.classList.add("hidden");
+      }, 80);
+    }, 20);
+  }
+  function enforceEntryGate(){
+    var root = startRoot();
+    if (!root) return;
+    var app = q("#app");
+    var input = q("#studentCode") || q("input[readonly]", root) || q("input", root);
+    if (!pre2EnteredThisSession) {
+      if (input) {
+        input.value = "";
+        input.dispatchEvent(new Event("input", { bubbles:true }));
+        input.dispatchEvent(new Event("change", { bubbles:true }));
+      }
+      root.classList.remove("hidden");
+      root.style.display = "grid";
+      if (app) app.classList.add("hidden");
+    }
+  }
+  function wire(){
+    var root = startRoot();
+    if (!root) return;
+    var grid = ensureCodeGrid(root);
+    enforceEntryGate();
+    if (root.dataset.pre2UniformEntryWired === "1") return;
+    root.dataset.pre2UniformEntryWired = "1";
+    root.addEventListener("click", function(e){
+      var button = e.target.closest(".pre2-entry-number,.code-choice,.code-btn,.car-choice,[data-code]");
+      if (!button || !root.contains(button)) return;
+      var code = button.dataset.code || (button.textContent || "").match(/\d{4}/)?.[0];
+      if (!code) return;
+      e.preventDefault();
+      e.stopPropagation();
+      enterProject(code, root, button);
+    }, true);
+    grid.addEventListener("click", function(){ setTimeout(function(){ ensureCodeGrid(root); }, 25); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
+  setTimeout(enforceEntryGate, 120);
+  setTimeout(enforceEntryGate, 500);
+})();
+</script>
+<!-- PRE2_UNIFORM_ENTRY_END -->
+
+
+
+
+<script id="pre2-landing-number-autostart">
+(function(){
+  function getSid(){
+    var params=new URLSearchParams(location.search);
+    return params.get("student_id") || sessionStorage.getItem("pre2StudentId") || localStorage.getItem("pre2StudentId") || "";
+  }
+  function setStudentFields(sid){
+    ["studentCode","studentId","studentIdInput"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){el.value=sid;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}
+    });
+  }
+  function clickMatchingCode(sid){
+    var buttons=Array.from(document.querySelectorAll("#codeGrid button, .code-grid button, .code-choice, .code-btn, .pre2-entry-number, [data-code]"));
+    var match=buttons.find(function(b){return (b.dataset&&b.dataset.code===sid)||(b.textContent||"").indexOf(sid)!==-1;})||buttons[0];
+    if(match){match.click();return true;}
+    return false;
+  }
+  function showApp(){
+    var app=document.getElementById("app")||document.querySelector(".app");
+    var start=document.getElementById("startScreen")||document.querySelector(".start-screen")||document.querySelector(".start");
+    if(app) app.classList.remove("hidden");
+    if(start) start.classList.add("hidden");
+  }
+  function run(tries){
+    var sid=getSid();
+    if(!sid) return;
+    sessionStorage.setItem("pre2StudentId",sid);
+    localStorage.setItem("pre2StudentId",sid);
+    setStudentFields(sid);
+    if(clickMatchingCode(sid)){setTimeout(showApp,80);return;}
+    if(tries<30) setTimeout(function(){run(tries+1);},100);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){run(0);}); else run(0);
+})();
+</script>
+<script id="pre2-finished-marker">
+(function(){
+  var FILE="faircatpre2.html";
+  function mark(){
+    try{
+      var finished=JSON.parse(localStorage.getItem("pre2Finished")||"{}");
+      finished[FILE]=true;
+      localStorage.setItem("pre2Finished",JSON.stringify(finished));
+      sessionStorage.setItem("p26-pre2-last-submitted-project",FILE);
+    }catch(e){}
+  }
+  document.addEventListener("submit",function(e){
+    if(e.target&&e.target.id==="netlifySubmissionForm") mark();
+  },true);
+})();
+</script>
+</body></html>
+
+
+
+
+

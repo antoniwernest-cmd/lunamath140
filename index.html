@@ -1,0 +1,58 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pre2 Math Landing</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:"Century Gothic","Aptos",Arial,sans-serif;background:#eef8ff;color:#202a32}
+  .wrap{min-height:100vh;display:grid;grid-template-rows:auto 1fr;gap:10px;padding:12px}
+  header{display:flex;align-items:center;gap:14px;border:4px solid #222;background:#fff;border-radius:10px;padding:10px 14px;box-shadow:8px 8px 0 #b9ddf4}
+  .logo{width:76px;height:76px;object-fit:contain}.title{flex:1}.title h1{margin:0;font-size:clamp(30px,4vw,54px)}.title p{margin:4px 0 0;font-weight:800}
+  .student{display:grid;gap:5px;min-width:240px}.student input{font-size:34px;font-weight:900;text-align:center;border:3px solid #222;border-radius:6px;padding:6px;background:#fff}
+  .main{display:grid;grid-template-columns:minmax(330px,42vw) 1fr;gap:12px;min-height:0}
+  .codes,.projects{border:4px solid #222;background:#fff;border-radius:10px;padding:10px;box-shadow:8px 8px 0 #b9ddf4;min-height:0}
+  .codes h2,.projects h2{margin:0 0 8px;font-size:24px}.code-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .code{border:4px solid #222;border-radius:14px;background:#fffef3;min-height:72px;font-size:28px;font-weight:900;display:grid;place-items:center;line-height:1;box-shadow:4px 4px 0 #b9ddf4;cursor:pointer}
+  .code span:last-child{font-size:22px}.code.selected{background:#cdf8cc;border-color:#168a39}
+  .project-grid{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:10px}
+  .project{text-decoration:none;position:relative;border:4px solid #222;border-radius:10px;background:#fff9c9;min-height:112px;padding:12px;text-align:left;font-weight:900;font-size:20px;box-shadow:5px 5px 0 #b9ddf4;cursor:pointer}
+  .project small{display:block;margin-top:5px;font-size:13px;line-height:1.2}.project:disabled{cursor:not-allowed}.project.finished{background:#d8d8d8;color:#505050;filter:grayscale(.15)}
+  .finished-img{position:absolute;inset:6px;margin:auto;max-width:86%;max-height:86%;object-fit:contain;opacity:.78;pointer-events:none}
+  .reset{margin-top:10px;border:3px solid #222;border-radius:8px;background:#e9f6ff;padding:8px 12px;font-weight:900}
+  @media(max-width:900px){.wrap{padding:8px}.main{grid-template-columns:1fr}.code-grid{grid-template-columns:repeat(6,1fr)}.project-grid{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}.student{min-width:180px}.code{min-height:58px;font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="big-bear-math-logo.png" alt="Big Bear Math">
+    <div class="title"><h1>Pre2 Math Projects</h1><p>Choose your student number, then choose one activity.</p></div>
+    <label class="student">Student Code<input id="studentId" readonly placeholder="Choose"></label>
+  </header>
+  <main class="main">
+    <section class="codes"><h2>Student Number Buttons</h2><div class="code-grid" id="codeGrid"></div></section>
+    <section class="projects"><h2>Activities</h2><div class="project-grid" id="projectGrid"></div><button class="reset" id="resetLanding" type="button">Reset Finished Activities</button></section>
+  </main>
+</div>
+<script>
+const codes=[["1847","cat"],["7128","balloon"],["4561","flower"],["1472","flag"],["8392","star"],["2956","rocket"],["6384","leaf"],["9025","sun"],["5173","book"],["3608","bike"],["7419","house"],["2865","apple"],["4937","diamond"],["8206","moon"],["1594","car"],["6742","cookie"],["3087","rainbow"],["9251","pencil"],["5716","trophy"],["2469","heart"],["8013","music"],["3948","sparkle"],["6270","bell"],["1359","kite"]];
+const emoji={"cat":"\uD83D\uDC31","balloon":"\uD83C\uDF88","flower":"\uD83C\uDF3C","flag":"\uD83D\uDEA9","star":"\u2B50","rocket":"\uD83D\uDE80","leaf":"\uD83C\uDF41","sun":"\u2600\uFE0F","book":"\uD83D\uDCD8","bike":"\uD83D\uDEB2","house":"\uD83C\uDFE0","apple":"\uD83C\uDF4E","diamond":"\uD83D\uDC8E","moon":"\uD83C\uDF19","car":"\uD83C\uDFCE\uFE0F","cookie":"\uD83C\uDF6A","rainbow":"\uD83C\uDF08","pencil":"\u270F\uFE0F","trophy":"\uD83C\uDFC6","heart":"\uD83D\uDC99","music":"\uD83C\uDFB5","sparkle":"\u2728","bell":"\uD83D\uDD14","kite":"\uD83E\uDE81"};
+const projects=[{"file":"bigcatpre2.html","icon":"\uD83D\uDD24","name":"BigCatPre2","desc":"Two-digit numbers in words"},{"file":"treecatpre2.html","icon":"\uD83C\uDF33","name":"TreeCatPre2","desc":"Build numbers with tens and ones"},{"file":"faircatpre2.html","icon":"\u2696\uFE0F","name":"FairCatPre2","desc":"Compare numbers with <, >, or ="},{"file":"orderstackcatpre2.html","icon":"\uD83D\uDCDA","name":"OrderStackCatPre2","desc":"Order numbers least to greatest"},{"file":"catstringpre2.html","icon":"\uD83E\uDDF5","name":"CatStringPre2","desc":"Order numbers by dragging"},{"file":"aftercatpre2.html","icon":"\u27A1\uFE0F","name":"AfterCatPre2","desc":"Find the number that comes after"},{"file":"catblockspre2.html","icon":"\uD83E\uDDF1","name":"CatBlocksPre2","desc":"Colour base-ten blocks"},{"file":"spacecatpre2.html","icon":"\uD83D\uDE80","name":"SpaceCatPre2","desc":"Add with a hundreds chart"},{"file":"skipcatpre2.html","icon":"\u23ED\uFE0F","name":"SkipCatPre2","desc":"Skip count by 2s, 5s, and 10s"},{"file":"linecatpre2.html","icon":"\uD83D\uDCCF","name":"LineCatPre2","desc":"Find missing numbers on a number line"},{"file":"catpolepre2.html","icon":"\uD83D\uDFEA","name":"CatPolePre2","desc":"Build numbers with place-value blocks"},{"file":"catmazepre2.html","icon":"\uD83E\uDDE9","name":"CatMazePre2","desc":"Add tens and ones blocks"}];
+const studentId=document.getElementById("studentId"), codeGrid=document.getElementById("codeGrid"), projectGrid=document.getElementById("projectGrid");
+let chosen=sessionStorage.getItem("pre2StudentId")||localStorage.getItem("pre2StudentId")||"";
+const finished=JSON.parse(localStorage.getItem("pre2Finished")||"{}");
+const params=new URLSearchParams(location.search);
+if(params.get("finished")){finished[params.get("finished")]=true;localStorage.setItem("pre2Finished",JSON.stringify(finished));history.replaceState(null,"","index.html#finished")}
+function renderCodes(){studentId.value=chosen;codeGrid.innerHTML=codes.map(([code,key])=>`<button class="code ${chosen===code?"selected":""}" type="button" data-code="${code}"><span>${code}</span><span>${emoji[key]}</span></button>`).join("");codeGrid.querySelectorAll("[data-code]").forEach(b=>b.onclick=()=>{chosen=b.dataset.code;sessionStorage.setItem("pre2StudentId",chosen);localStorage.setItem("pre2StudentId",chosen);renderCodes();renderProjects();});}
+function projectHref(file){return chosen?file+"?student_id="+encodeURIComponent(chosen)+"&fresh=1":file;}
+function renderProjects(){projectGrid.innerHTML=projects.map(p=>`<a class="project ${finished[p.file]?"finished":""}" href="${projectHref(p.file)}" data-file="${p.file}"><span class="project-title"><span class="project-icon">${p.icon}</span><span>${p.name}</span></span><small>${p.desc}</small>${finished[p.file]?'<img class="finished-img" src="finished-flag.png" alt="Finished">':""}</a>`).join("");projectGrid.querySelectorAll("[data-file]").forEach(a=>a.onclick=(event)=>{event.preventDefault();if(!chosen){alert("Choose a student number first.");return;}sessionStorage.setItem("pre2StudentId",chosen);localStorage.setItem("pre2StudentId",chosen);const target=a.dataset.file+"?student_id="+encodeURIComponent(chosen)+"&fresh=1";a.href=target;window.location.href=target;});}
+document.getElementById("resetLanding").onclick=()=>{if(prompt("Teacher code to reset finished activities")!=="259")return;localStorage.removeItem("pre2Finished");location.href="index.html";};
+renderCodes();renderProjects();
+</script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,448 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<script id="pre2-fresh-reset-all">
+(function(){
+  var params = new URLSearchParams(location.search);
+  if (params.get("fresh") !== "1") return;
+  var file = (location.pathname.split(/[\\/]/).pop() || "").replace(/\.html?$/i, "").toLowerCase();
+  var aliases = [file, file.replace(/pre2$/i, ""), file.replace(/^cat/, ""), file.replace(/^orderstackcat/, "orderstackcat")].filter(Boolean);
+  try {
+    Object.keys(localStorage).forEach(function(k){
+      var lk = k.toLowerCase();
+      if (aliases.some(function(a){ return a && lk.indexOf(a) >= 0; })) localStorage.removeItem(k);
+    });
+  } catch(e) {}
+  params.delete("fresh");
+  var qs = params.toString();
+  history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+})();
+</script>
+
+
+
+
+<script id="pre2-fresh-start-reset">
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  if (params.get("fresh") !== "1") return;
+  ["p26-linecat-v1"].forEach(function(key){ localStorage.removeItem(key); });
+  params.delete("fresh");
+  var next = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+  window.history.replaceState(null, "", next);
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LineCatPre2</title>
+<style>
+:root{--ink:#222;--sky:#add8f0;--soft:#eef8ff;--cream:#fff8c9;--green:#c9f4c5;--blue:#4f8cff;--red:#f25d5d;--purple:#9b5de5;--ten:#3bb86d;--one:#9b5de5}
+*{box-sizing:border-box}body{margin:0;background:var(--soft);font-family:"Century Gothic","Trebuchet MS",Arial,sans-serif;color:var(--ink)}button,select,input{font:inherit}.hidden{display:none!important}
+.start{min-height:100vh;padding:8px;display:grid;place-items:center;overflow:hidden}.start-card{width:min(1180px,98vw);height:min(710px,96vh);background:#fff;border:4px solid var(--ink);border-radius:12px;box-shadow:8px 8px 0 var(--sky);display:grid;grid-template-columns:310px 1fr;grid-template-rows:auto 1fr;gap:10px 14px;padding:12px;overflow:hidden}.title{grid-column:1/-1;display:flex;align-items:center;gap:12px;border-bottom:4px solid var(--ink);padding-bottom:8px}.title img{width:68px;height:68px;object-fit:contain}.title h1{font-size:clamp(34px,5vw,54px);margin:0}.entry-left{display:grid;gap:10px;align-content:start}.entry-left label{font-size:28px;font-weight:900}#studentCode{height:64px;border:4px solid var(--ink);font-size:36px;font-weight:900;text-align:center;background:#fff}#startBtn{min-height:82px;border:4px solid var(--ink);border-radius:18px;background:var(--green);font-size:38px;font-weight:900;box-shadow:5px 6px 0 var(--sky);cursor:pointer}.hint{font-size:18px;font-weight:800;border:3px solid var(--ink);background:var(--cream);padding:8px;border-radius:10px;margin:0}.code-grid{display:grid;grid-template-columns:repeat(6,minmax(76px,1fr));gap:8px;align-content:start}.code-btn{height:74px;border:4px solid var(--ink);border-radius:16px;background:#fffdf0;font-size:27px;font-weight:900;line-height:1;box-shadow:3px 4px 0 var(--sky);cursor:pointer}.code-btn small{display:block;font-size:18px;margin-top:4px}.code-btn.selected{background:#eaffef;outline:5px solid #16a34a}
+.app{min-height:100vh;padding:8px;display:grid;grid-template-columns:238px 1fr;gap:8px}.side,.top,.card{background:#fff;border:4px solid var(--ink);box-shadow:5px 6px 0 var(--sky);border-radius:8px}.side{padding:10px;display:flex;flex-direction:column;gap:8px}.side h2{font-size:26px;margin:0}.metric{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #cbd5e1;padding:4px 0;font-weight:800}.timer{font-variant-numeric:tabular-nums;min-width:58px;text-align:right}.side button,.side select{min-height:42px;border:3px solid var(--ink);background:#eef8ff;font-weight:900}.main{display:flex;flex-direction:column;gap:8px;min-width:0}.top{padding:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top img{width:52px;height:52px;object-fit:contain}.top h2{font-size:clamp(28px,4vw,44px);margin:0;flex:1}.nav{display:flex;gap:7px;flex-wrap:wrap}.nav button,.nav select{min-height:48px;border:3px solid var(--ink);background:#fff;font-size:20px;font-weight:900;padding:0 10px}.submit{background:var(--green)!important}.card{padding:12px;display:grid;gap:10px}.prompt{font-size:clamp(24px,3vw,36px);font-weight:900;margin:0}.work{display:grid;grid-template-columns:minmax(380px,1fr) 280px;gap:12px;align-items:start}.answer{display:grid;gap:10px;align-content:start}.answer label{font-size:22px;font-weight:900}.answer select{height:68px;border:4px solid var(--ink);font-size:30px;font-weight:900;background:#fff}.feedback{font-size:19px;font-weight:900;border:3px solid var(--ink);background:var(--cream);padding:8px;border-radius:8px}.big-number{font-size:clamp(72px,12vw,140px);font-weight:900;text-align:center;background:var(--cream);border:4px solid var(--ink);border-radius:12px;padding:14px}.line{display:flex;align-items:flex-end;gap:0;overflow-x:auto;padding:24px 4px 8px}.tick{width:74px;text-align:center;border-left:4px solid var(--ink);padding-top:22px;position:relative;font-size:24px;font-weight:900}.tick:last-child{border-right:4px solid var(--ink)}.tick:before{content:"";position:absolute;left:0;right:0;top:8px;border-top:5px solid var(--ink)}.tick select{width:66px;height:54px;border:3px solid var(--ink);font-size:22px;font-weight:900}.slots{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.slot-fixed,.slot-select{min-width:78px;height:72px;border:4px solid var(--ink);display:grid;place-items:center;background:#fff;font-size:28px;font-weight:900}.slot-select select{width:100%;height:100%;border:0;font-size:24px;font-weight:900;text-align:center}.blocks{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.ten{width:28px;height:142px;border:3px solid var(--ink);background:repeating-linear-gradient(to bottom,var(--ten) 0 12px,#19733c 13px 15px,var(--ten) 16px 28px);border-radius:5px}.one{width:28px;height:28px;border:3px solid var(--ink);background:var(--purple);border-radius:5px}.number-bank{display:flex;gap:10px;flex-wrap:wrap}.num-chip{border:4px solid var(--ink);background:var(--cream);font-size:34px;font-weight:900;padding:12px 18px;border-radius:10px;cursor:grab;touch-action:none}.num-chip.used{background:#ddd}.landing-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.order-pad{min-height:104px;border:4px dashed #1f4c78;background:#f8fbff;border-radius:10px;display:grid;place-items:center;font-size:34px;font-weight:900}.order-pad.over{background:#e8fff0;outline:4px solid #16a34a}.order-pad .empty{color:#777;font-size:24px}.maze{display:grid;grid-template-columns:1fr 1fr;gap:10px}.place-area{border:4px solid var(--ink);background:#f7fbff;border-radius:10px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.place-title{grid-column:1/-1;font-size:24px;font-weight:900;text-align:center}.place-box{min-height:158px;border:4px dashed #1f4c78;background:#fff;display:flex;gap:5px;flex-wrap:wrap;align-content:flex-start;padding:8px}.place-box.over{background:#e8fff0}.bank{border:4px solid var(--ink);background:var(--cream);padding:8px;display:flex;gap:12px;align-items:center;justify-content:center}.bank-block{border:3px solid var(--ink);background:#fff;padding:8px;font-weight:900;cursor:grab;touch-action:none}.placed{cursor:pointer}.answer-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.answer-row label{font-size:18px}.netlify-form{display:none}@media(max-width:900px){.start-card{height:auto;min-height:96vh;grid-template-columns:1fr}.code-grid{grid-template-columns:repeat(4,1fr)}.app{grid-template-columns:1fr}.side{order:2}.work{grid-template-columns:1fr}.landing-grid{grid-template-columns:repeat(3,1fr)}}</style>
+
+<script id="single-entry-guard">
+(function(){
+  var params=new URLSearchParams(location.search);
+  var sid=params.get("student_id") || sessionStorage.getItem("pre2StudentId") || localStorage.getItem("pre2StudentId") || "";
+  if(!sid){ location.replace("index.html"); return; }
+  document.documentElement.classList.add("single-entry-mode");
+})();
+</script>
+<style id="single-entry-hide">
+.single-entry-mode #startScreen,
+.single-entry-mode .start { display:none !important; }
+</style>
+
+</head>
+<body>
+<section id="startScreen" class="start"><div class="start-card"><div class="title"><img src="big-bear-math-logo.png" alt="Big Bear Math logo"><h1>LineCatPre2</h1></div><div class="entry-left"><label for="studentCode">Student Code</label><input id="studentCode" readonly><button id="startBtn" type="button">Start</button><p class="hint">Press a number button, then press Start.</p></div><div id="codeGrid" class="code-grid"></div></div></section>
+<main id="app" class="app hidden"><aside class="side"><h2>Admin</h2><div class="metric"><span>Student</span><strong id="studentOut"></strong></div><div class="metric"><span>Project</span><strong>LineCatPre2</strong></div><div class="metric"><span>Total</span><strong id="totalTimer" class="timer">00:00</strong></div><div class="metric"><span>Page</span><strong id="pageTimer" class="timer">00:00</strong></div><div class="metric"><span>Date</span><strong id="dateOut"></strong></div><div class="metric"><span>Page</span><strong id="pageOut"></strong></div><label><strong>Go to page</strong><select id="pageJump"></select></label><button id="checkBtn" type="button">Check Page</button><button id="pdfBtn" type="button">PDF Report</button><button id="resetBtn" type="button">Reset Page</button><div id="feedback" class="feedback">Start the activity.</div></aside><section class="main"><div class="top"><img src="big-bear-math-logo.png" alt=""><h2>LineCatPre2</h2><div class="nav"><button id="backBtn" type="button">Back</button><button id="nextBtn" type="button">Next</button><button class="submit" id="submitWork" type="submit" form="netlifySubmissionForm">Submit</button></div></div><div id="taskCard" class="card"></div></section></main>
+<form id="netlifySubmissionForm" class="netlify-form" name="linecatpre2-submission" method="POST" data-netlify="true" netlify action="index.html?finished=linecatpre2.html#finished" enctype="application/x-www-form-urlencoded"><input type="hidden" name="form-name" value="linecatpre2-submission"><input type="hidden" name="project" value="LineCatPre2"><input type="hidden" name="student_id" id="nfStudent"><input type="hidden" name="finished_at" id="nfFinished"><input type="hidden" name="summary" id="nfSummary"><input type="hidden" name="pages" id="nfPages"><input type="hidden" name="interactions" id="nfInteractions"></form>
+<script>
+(()=>{const CFG={"name":"LineCatPre2","type":"line","pages":[{"start":30,"missing":[2,5,8]}]};const FILE="linecatpre2.html";const CODES=["1847","7128","4561","1472","9350","2684","5093","6217","8034","3905","2749","8156","6420","5308","9712","1086","3497","7862","2059","4618","9270","6831","7504","3129"];const EMOJIS=["??","??","??","??","?","??","??","??","??","??","??","??","??","??","??","??","??","??","?","??","??","??","??","??"];const STORAGE_KEY='p26-'+FILE.replace('.html','')+'-fixed';const doneKey='p26-pre2-submitted-projects';const el={start:byId('startScreen'),app:byId('app'),grid:byId('codeGrid'),studentCode:byId('studentCode'),startBtn:byId('startBtn'),studentOut:byId('studentOut'),totalTimer:byId('totalTimer'),pageTimer:byId('pageTimer'),dateOut:byId('dateOut'),pageOut:byId('pageOut'),pageJump:byId('pageJump'),task:byId('taskCard'),feedback:byId('feedback'),backBtn:byId('backBtn'),nextBtn:byId('nextBtn'),checkBtn:byId('checkBtn'),resetBtn:byId('resetBtn'),pdfBtn:byId('pdfBtn'),form:byId('netlifySubmissionForm'),nfStudent:byId('nfStudent'),nfFinished:byId('nfFinished'),nfSummary:byId('nfSummary'),nfPages:byId('nfPages'),nfInteractions:byId('nfInteractions')};function byId(id){return document.getElementById(id)}function now(){return new Date().toISOString()}function clock(ms){ms=Math.max(0,Math.floor(ms/1000));return String(Math.floor(ms/60)).padStart(2,'0')+':'+String(ms%60).padStart(2,'0')}function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}function opts(vals,val,blank='??'){return '<option value="">'+blank+'</option>'+vals.map(v=>'<option value="'+v+'" '+(String(v)===String(val)?'selected':'')+'>'+v+'</option>').join('')}function ansOpts(ans,min=0,max=100){const s=new Set([ans,ans-1,ans+1,ans+2,ans-2,Number(String(ans).split('').reverse().join(''))]);while(s.size<10)s.add(Math.max(min,Math.min(max,ans-8+Math.floor(Math.random()*17))));return shuffle([...s].filter(n=>n>=min&&n<=max)).slice(0,10)}function promptFor(pg){if(CFG.type==='after')return 'What number comes after '+pg.n+'?';if(CFG.type==='line')return 'Find the missing number on the number line.';if(CFG.type==='skip')return 'Skip count by '+pg.step+'s starting at '+pg.start+'.';if(CFG.type==='tensones')return 'Show '+pg.n+' using tens and ones.';if(CFG.type==='string')return 'Put the numbers in order from least to greatest.';if(CFG.type==='maze')return 'Build '+pg.a+' + '+pg.b+' with tens and ones, then choose the tens and ones in the sum.';return 'Complete the page.'}function correctFor(pg){if(CFG.type==='after')return String(pg.n+1);if(CFG.type==='line')return pg.missing.map(i=>String(pg.start+i)).join(', ');if(CFG.type==='skip')return Array.from({length:pg.count},(_,i)=>pg.start+i*pg.step).slice(1).map(String).join(', ');if(CFG.type==='tensones')return Math.floor(pg.n/10)+' tens and '+(pg.n%10)+' ones';if(CFG.type==='string')return [...pg.nums].sort((a,b)=>a-b).join(', ');if(CFG.type==='maze')return Math.floor((pg.a+pg.b)/10)+' tens and '+((pg.a+pg.b)%10)+' ones';return ''}function seed(pg,i){return{page:i+1,prompt:promptFor(pg),answer:'',correctAnswer:correctFor(pg),isCorrect:false,attempts:0,pageMs:0,dateOpened:'',firstAttemptAt:null,timeToCorrectMs:null,interactions:[],work:{}}}function fresh(){return{studentId:'',startedAt:null,finishedAt:null,pageIndex:0,totalMs:0,pages:CFG.pages.map(seed),interactions:[]}}localStorage.removeItem(STORAGE_KEY);let state=fresh(),totalStartedAt=Date.now(),pageStartedAt=Date.now(),drag=null,pointerDrag=null;function p(){return state.pages[state.pageIndex]}function src(){return CFG.pages[state.pageIndex]}function log(type,data={}){const item={at:now(),page:state.pageIndex+1,type,...data};state.interactions.push(item);p().interactions.push(item)}function store(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}function saveTime(){if(state.studentId){p().pageMs+=Date.now()-pageStartedAt;pageStartedAt=Date.now()}}function renderEntry(){el.grid.innerHTML='';CODES.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='code-btn'+(el.studentCode.value===c?' selected':'');b.innerHTML=c+'<small>'+EMOJIS[i]+'</small>';b.onclick=()=>{el.studentCode.value=c;renderEntry()};el.grid.appendChild(b)})}function start(){const code=el.studentCode.value.trim();if(!code){alert('Press a student number first.');return}state=fresh();state.studentId=code;state.startedAt=now();state.pages[0].dateOpened=now();totalStartedAt=Date.now();pageStartedAt=Date.now();log('start',{studentId:code});el.start.classList.add('hidden');el.app.classList.remove('hidden');render();store()}function nav(i){saveTime();state.pageIndex=Math.max(0,Math.min(CFG.pages.length-1,i));p().dateOpened=p().dateOpened||now();pageStartedAt=Date.now();render();store()}function render(){el.studentOut.textContent=state.studentId;el.dateOut.textContent=new Date().toLocaleDateString();el.pageOut.textContent=(state.pageIndex+1)+' of '+CFG.pages.length;el.pageJump.innerHTML=CFG.pages.map((_,i)=>'<option value="'+i+'" '+(i===state.pageIndex?'selected':'')+'>Page '+(i+1)+'</option>').join('');el.backBtn.disabled=state.pageIndex===0;el.nextBtn.disabled=state.pageIndex===CFG.pages.length-1;el.task.innerHTML='<p class="prompt">'+promptFor(src())+'</p>'+activityHtml();wire();el.feedback.textContent=p().attempts?(p().isCorrect?'Correct.':'Try again.'):'Complete the activity, then check the page.'}function activityHtml(){const pg=src(),w=p().work;if(CFG.type==='after')return '<div class="work"><div class="big-number">'+pg.n+', ___</div><div class="answer"><label>Answer<select data-field="answer">'+opts(ansOpts(pg.n+1,0,60),p().answer)+'</select></label></div></div>';if(CFG.type==='line'){w.slots=w.slots||Array(pg.missing.length).fill('');return '<div class="work"><div class="line">'+Array.from({length:6},(_,i)=>'<div class="tick">'+(pg.missing.includes(i)?'<select data-slot="'+pg.missing.indexOf(i)+'">'+opts(window.pre2LineOptions("line-"+state.pageIndex+"-"+i,pg.start+i,0,60),w.slots[pg.missing.indexOf(i)])+'</select>':(pg.start+i))+'</div>').join('')+'</div><div class="answer"><div class="feedback">Fill the three blanks on the number line.</div></div></div>'}if(CFG.type==='skip'){const seq=Array.from({length:pg.count},(_,i)=>pg.start+i*pg.step);w.slots=w.slots||Array(seq.length-1).fill('');return '<div class="slots"><div class="slot-fixed">'+seq[0]+'</div>'+seq.slice(1).map((n,i)=>'<div class="slot-select"><select data-slot="'+i+'">'+opts(ansOpts(n,0,120),w.slots[i])+'</select></div>').join('')+'</div>'}if(CFG.type==='tensones'){return tensOnes(pg.n)}if(CFG.type==='string'){w.pads=w.pads||Array(pg.nums.length).fill('');return '<div class="number-bank">'+pg.nums.map(n=>'<div class="num-chip '+(w.pads.includes(String(n))?'used':'')+'" draggable="true" data-num="'+n+'">'+n+'</div>').join('')+'</div><div class="landing-grid">'+w.pads.map((v,i)=>'<div class="order-pad" data-pad="'+i+'">'+(v||'<span class="empty">Drop</span>')+'</div>').join('')+'</div>'}if(CFG.type==='maze')return mazeHtml(pg);return ''}function tensOnes(n){const w=p().work;w.tens=w.tens||'';w.ones=w.ones||'';const vt=Number(w.tens)||0,vo=Number(w.ones)||0;return '<div class="work"><div><div class="big-number">'+n+'</div><div class="blocks">'+Array.from({length:vt},()=>'<div class="ten"></div>').join('')+Array.from({length:vo},()=>'<div class="one"></div>').join('')+'</div></div><div class="answer"><label>Tens<select data-field="tens">'+opts([0,1,2,3,4,5,6,7,8,9],w.tens)+'</select></label><label>Ones<select data-field="ones">'+opts([0,1,2,3,4,5,6,7,8,9],w.ones)+'</select></label></div></div>'}function mazeHtml(pg){const w=p().work;w.pads=w.pads||{aTens:[],aOnes:[],bTens:[],bOnes:[]};w.answerTens=w.answerTens||'';w.answerOnes=w.answerOnes||'';const sum=pg.a+pg.b;return '<div class="work"><div><div class="bank"><button class="bank-block" draggable="true" data-kind="ten"><div class="ten"></div>10</button><button class="bank-block" draggable="true" data-kind="one"><div class="one"></div>1</button></div><div class="maze"><div class="place-area"><div class="place-title">'+pg.a+'</div><div class="place-box" data-maze="aTens">'+blocks(w.pads.aTens)+'</div><div class="place-box" data-maze="aOnes">'+blocks(w.pads.aOnes)+'</div></div><div class="place-area"><div class="place-title">'+pg.b+'</div><div class="place-box" data-maze="bTens">'+blocks(w.pads.bTens)+'</div><div class="place-box" data-maze="bOnes">'+blocks(w.pads.bOnes)+'</div></div></div></div><div class="answer"><div class="answer-row"><label>Tens<select data-field="answerTens">'+opts([0,1,2,3,4,5,6,7,8,9],w.answerTens)+'</select></label><label>Ones<select data-field="answerOnes">'+opts([0,1,2,3,4,5,6,7,8,9],w.answerOnes)+'</select></label></div><label>Answer<select data-field="answer">'+opts(ansOpts(sum,0,60),p().answer)+'</select></label></div></div>'}function blocks(arr){return (arr||[]).map((b,i)=>'<div class="placed" draggable="true" data-block="'+i+'" data-kind="'+b+'">'+(b==='ten'?'<div class="ten"></div>':'<div class="one"></div>')+'</div>').join('')}function setSlot(i,v){p().work.slots=p().work.slots||[];p().work.slots[Number(i)]=v;p().isCorrect=false;log('changed-slot',{slot:i,value:v});store();render()}function setField(f,v){if(['tens','ones','answerTens','answerOnes'].includes(f)){p().work[f]=v}else{p().answer=v}p().isCorrect=false;log('changed-value',{field:f,value:v});store();render()}function stringDrop(index,val){if(!val)return;const w=p().work;w.pads=w.pads||Array(src().nums.length).fill('');const old=w.pads.indexOf(String(val));if(old>=0)w.pads[old]='';w.pads[Number(index)]=String(val);p().isCorrect=false;log('drop-number',{value:val,pad:Number(index)+1});store();render()}function mazeAdd(pad,kind){const w=p().work;w.pads=w.pads||{aTens:[],aOnes:[],bTens:[],bOnes:[]};w.pads[pad].push(kind);p().isCorrect=false;log('add-block',{pad,kind});store();render()}function removeMaze(pad,index){const w=p().work;if(w.pads&&w.pads[pad]){w.pads[pad].splice(Number(index),1);p().isCorrect=false;log('remove-block',{pad,index});store();render()}}function wire(){document.querySelectorAll('[data-field]').forEach(x=>x.onchange=()=>setField(x.dataset.field,x.value));document.querySelectorAll('[data-slot]').forEach(x=>x.onchange=()=>setSlot(x.dataset.slot,x.value));document.querySelectorAll('.num-chip').forEach(x=>{x.ondragstart=e=>{drag={type:'num',value:x.dataset.num};e.dataTransfer.setData('text/plain',x.dataset.num)};x.onpointerdown=startPointerNum});document.querySelectorAll('.order-pad').forEach(x=>{x.ondragover=e=>{e.preventDefault();x.classList.add('over')};x.ondragleave=()=>x.classList.remove('over');x.ondrop=e=>{e.preventDefault();x.classList.remove('over');stringDrop(x.dataset.pad,e.dataTransfer.getData('text/plain')||(drag&&drag.value))}});document.querySelectorAll('.bank-block').forEach(x=>{x.ondragstart=e=>{drag={type:'block',kind:x.dataset.kind};e.dataTransfer.setData('text/plain',x.dataset.kind)};x.ondblclick=()=>{const pad=x.dataset.kind==='ten'?'aTens':'aOnes';mazeAdd(pad,x.dataset.kind)}});document.querySelectorAll('.place-box').forEach(x=>{x.ondragover=e=>{e.preventDefault();x.classList.add('over')};x.ondragleave=()=>x.classList.remove('over');x.ondrop=e=>{e.preventDefault();x.classList.remove('over');const kind=e.dataTransfer.getData('text/plain')||(drag&&drag.kind);if(kind)mazeAdd(x.dataset.maze,kind)}});document.querySelectorAll('.placed').forEach(x=>{x.onclick=()=>removeMaze(x.closest('.place-box').dataset.maze,x.dataset.block);x.ondragstart=e=>{drag={type:'placed',pad:x.closest('.place-box').dataset.maze,index:x.dataset.block,kind:x.dataset.kind};e.dataTransfer.setData('text/plain',x.dataset.kind)}})}function startPointerNum(e){const chip=e.currentTarget,num=chip.dataset.num,rect=chip.getBoundingClientRect(),ghost=chip.cloneNode(true);ghost.style.position='fixed';ghost.style.left=rect.left+'px';ghost.style.top=rect.top+'px';ghost.style.width=rect.width+'px';ghost.style.zIndex=9999;ghost.style.pointerEvents='none';ghost.style.opacity=.85;document.body.appendChild(ghost);pointerDrag={num,ghost,startX:e.clientX,startY:e.clientY,ox:e.clientX-rect.left,oy:e.clientY-rect.top,moved:false};window.addEventListener('pointermove',movePointer);window.addEventListener('pointerup',endPointer,{once:true})}function movePointer(e){if(!pointerDrag)return;if(Math.abs(e.clientX-pointerDrag.startX)+Math.abs(e.clientY-pointerDrag.startY)>6)pointerDrag.moved=true;pointerDrag.ghost.style.left=(e.clientX-pointerDrag.ox)+'px';pointerDrag.ghost.style.top=(e.clientY-pointerDrag.oy)+'px'}function endPointer(e){if(!pointerDrag)return;window.removeEventListener('pointermove',movePointer);const d=pointerDrag;d.ghost.remove();pointerDrag=null;if(!d.moved)return;const t=document.elementFromPoint(e.clientX,e.clientY),pad=t&&t.closest&&t.closest('.order-pad');if(pad)stringDrop(pad.dataset.pad,d.num)}function answerRecord(){const pg=src(),w=p().work;if(CFG.type==='after')return p().answer;if(CFG.type==='line'||CFG.type==='skip')return (w.slots||[]).join(', ');if(CFG.type==='tensones')return (w.tens||'?')+' tens and '+(w.ones||'?')+' ones';if(CFG.type==='string')return (w.pads||[]).join(', ');if(CFG.type==='maze')return {blocks:mazeBuilt(),selected:(w.answerTens||'?')+' tens and '+(w.answerOnes||'?')+' ones',answer:p().answer};return ''}function mazeBuilt(){const w=p().work,pads=w.pads||{};const tens=(pads.aTens||[]).filter(x=>x==='ten').length+(pads.bTens||[]).filter(x=>x==='ten').length;const ones=(pads.aOnes||[]).filter(x=>x==='one').length+(pads.bOnes||[]).filter(x=>x==='one').length;return tens+' tens and '+ones+' ones'}function isCorrect(){const pg=src(),w=p().work;if(CFG.type==='after')return String(p().answer)===String(pg.n+1);if(CFG.type==='line')return (w.slots||[]).join(', ')===correctFor(pg);if(CFG.type==='skip')return (w.slots||[]).join(', ')===correctFor(pg);if(CFG.type==='tensones')return Number(w.tens)===Math.floor(pg.n/10)&&Number(w.ones)===pg.n%10;if(CFG.type==='string')return (w.pads||[]).map(Number).join(', ')===correctFor(pg);if(CFG.type==='maze'){const a=pg.a+pg.b;return mazeBuilt()===correctFor(pg)&&Number(w.answerTens)===Math.floor(a/10)&&Number(w.answerOnes)===a%10&&Number(p().answer)===a}return false}function check(){p().attempts++;if(!p().firstAttemptAt)p().firstAttemptAt=now();p().answer=answerRecord();p().isCorrect=isCorrect();if(p().isCorrect&&!p().timeToCorrectMs)p().timeToCorrectMs=p().pageMs+(Date.now()-pageStartedAt);log('check',{correct:p().isCorrect,answer:p().answer,correctAnswer:p().correctAnswer});render();store()}function resetPage(){state.pages[state.pageIndex]=seed(src(),state.pageIndex);state.pages[state.pageIndex].dateOpened=now();pageStartedAt=Date.now();render();store()}function fill(){saveTime();state.finishedAt=now();state.totalMs=Date.now()-totalStartedAt;state.pages.forEach((pg,i)=>{const old=state.pageIndex;state.pageIndex=i;pg.answer=answerRecord();pg.isCorrect=isCorrect();state.pageIndex=old});el.nfStudent.value=state.studentId;el.nfFinished.value=state.finishedAt;el.nfSummary.value=JSON.stringify({project:CFG.name,studentId:state.studentId,totalTime:clock(state.totalMs),pagesCorrect:state.pages.filter(x=>x.isCorrect).length,pagesTotal:state.pages.length,finishedAt:state.finishedAt});el.nfPages.value=JSON.stringify(state.pages);el.nfInteractions.value=JSON.stringify(state.interactions);store()}function markDone(){const list=JSON.parse(localStorage.getItem(doneKey)||'[]');if(!list.includes(FILE))list.push(FILE);localStorage.setItem(doneKey,JSON.stringify(list));sessionStorage.setItem('p26-pre2-last-submitted-project',FILE)}function submit(e){if(!state.studentId){e.preventDefault();alert('Press a student number first.');return}if(!confirm('Submit this work now?')){e.preventDefault();return}log('submit',{complete:true});fill();markDone();if(location.protocol==='file:'){e.preventDefault();location.href='index.html#finished'}}function report(){fill();const rows=state.pages.map(pg=>'<tr><td>'+pg.page+'</td><td>'+pg.prompt+'</td><td>'+JSON.stringify(pg.answer)+'</td><td>'+pg.correctAnswer+'</td><td>'+(pg.isCorrect?'Yes':'No')+'</td><td>'+pg.attempts+'</td><td>'+clock(pg.pageMs)+'</td><td>'+(pg.dateOpened?new Date(pg.dateOpened).toLocaleString():'')+'</td></tr>').join('');const h='<!doctype html><html><head><title>'+CFG.name+' Report</title><style>body{font-family:Arial,sans-serif;color:#102a43;padding:24px}h1{font-size:34px;color:#0f4c81}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border:1px solid #777;padding:8px;vertical-align:top}th{background:#dbeafe;color:#0f4c81}</style></head><body><h1>'+CFG.name+' Report</h1><p><b>Student:</b> '+state.studentId+'</p><p><b>Total time:</b> '+clock(state.totalMs)+'</p><table><thead><tr><th>Page</th><th>Question</th><th>Student Answer</th><th>Correct Answer</th><th>Correct?</th><th>Attempts</th><th>Page Time</th><th>Date / Time</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>';const w=window.open('','_blank');if(!w){alert('Allow popups to view the PDF report.');return}w.document.open();w.document.write(h);w.document.close()}el.startBtn.onclick=start;el.backBtn.onclick=()=>nav(state.pageIndex-1);el.nextBtn.onclick=()=>nav(state.pageIndex+1);el.pageJump.onchange=()=>nav(Number(el.pageJump.value));el.checkBtn.onclick=check;el.resetBtn.onclick=resetPage;el.pdfBtn.onclick=report;el.form.addEventListener('submit',submit);setInterval(()=>{if(state.studentId){el.totalTimer.textContent=clock(Date.now()-totalStartedAt);el.pageTimer.textContent=clock(p().pageMs+(Date.now()-pageStartedAt))}},500);renderEntry();})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- PRE2_UNIFORM_ENTRY_START -->
+<style>
+  #startScreen, .start-screen, .start {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+    min-height: 100vh !important;
+    height: 100vh !important;
+    padding: 10px !important;
+    overflow: hidden !important;
+    display: grid !important;
+    place-items: center !important;
+    background: #eef8ff !important;
+  }
+  #startScreen.hidden, .start-screen.hidden, .start.hidden {
+    display: none !important;
+  }
+  #startScreen .start-card, .start-screen .start-card, .start .start-card,
+  #startScreen form, .start-screen form, .start form {
+    width: min(1080px, 98vw) !important;
+    max-height: 96vh !important;
+    overflow: hidden !important;
+    border: 4px solid #202020 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 8px 8px 0 #a9d8ef !important;
+    padding: 12px !important;
+    display: grid !important;
+    grid-template-columns: 260px 1fr !important;
+    grid-template-rows: auto 1fr !important;
+    gap: 10px 14px !important;
+    align-items: start !important;
+  }
+  #startScreen .title, #startScreen .start-title,
+  .start-screen .title, .start-screen .start-title,
+  .start .title, .start .start-title {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 0 0 8px 0 !important;
+    border-bottom: 4px solid #202020 !important;
+  }
+  #startScreen .title img, #startScreen .start-title img,
+  .start-screen .title img, .start-screen .start-title img,
+  .start .title img, .start .start-title img {
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    object-fit: contain !important;
+  }
+  #startScreen h1, .start-screen h1, .start h1 {
+    font-size: clamp(32px, 5vw, 50px) !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    color: #202020 !important;
+  }
+  #startScreen .entry-left, .start-screen .entry-left, .start .entry-left,
+  #startScreen .start-row, .start-screen .start-row, .start .start-row {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    align-content: start !important;
+  }
+  #startScreen label, .start-screen label, .start label {
+    font-size: 22px !important;
+    font-weight: 900 !important;
+    display: grid !important;
+    gap: 5px !important;
+  }
+  #studentCode {
+    width: 100% !important;
+    height: 58px !important;
+    border: 4px solid #202020 !important;
+    background: #fff !important;
+    font-size: 32px !important;
+    font-weight: 900 !important;
+    text-align: center !important;
+  }
+  #startScreen #gradeLevel, .start-screen #gradeLevel, .start #gradeLevel,
+  #startScreen label:has(#gradeLevel), .start-screen label:has(#gradeLevel), .start label:has(#gradeLevel),
+  #startScreen #startBtn, .start-screen #startBtn, .start #startBtn,
+  #startScreen button[type="submit"], .start-screen button[type="submit"], .start button[type="submit"],
+  #startScreen .hint, .start-screen .hint, .start .hint {
+    display: none !important;
+  }
+  #codeGrid, .code-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(90px, 1fr)) !important;
+    gap: 8px !important;
+    align-content: start !important;
+    overflow: hidden !important;
+  }
+  #startScreen .pre2-entry-number,
+  #startScreen .code-choice,
+  #startScreen .code-btn,
+  #startScreen .car-choice,
+  .start-screen .pre2-entry-number,
+  .start-screen .code-choice,
+  .start-screen .code-btn,
+  .start-screen .car-choice,
+  .start .pre2-entry-number,
+  .start .code-choice,
+  .start .code-btn,
+  .start .car-choice {
+    appearance: none !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    font-size: clamp(25px, 3vw, 36px) !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    color: #111 !important;
+    cursor: pointer !important;
+    display: grid !important;
+    place-items: center !important;
+    text-align: center !important;
+  }
+  #startScreen .pre2-entry-number:hover,
+  #startScreen .pre2-entry-number.selected,
+  #startScreen .code-choice:hover,
+  #startScreen .code-choice.selected,
+  #startScreen .code-btn:hover,
+  #startScreen .code-btn.selected,
+  #startScreen .car-choice:hover,
+  #startScreen .car-choice.selected {
+    color: #0b6b2f !important;
+    text-decoration: underline !important;
+    outline: none !important;
+  }
+  #startScreen .pre2-entry-number img,
+  #startScreen .code-choice img,
+  #startScreen .code-btn img,
+  #startScreen .car-choice img,
+  #startScreen .pre2-entry-number small,
+  #startScreen .code-choice small,
+  #startScreen .code-btn small,
+  #startScreen .car-choice small,
+  #startScreen .pre2-entry-number span,
+  #startScreen .code-choice span,
+  #startScreen .code-btn span,
+  #startScreen .car-choice span {
+    display: none !important;
+  }
+  @media (max-width: 760px) {
+    #startScreen .start-card, .start-screen .start-card, .start .start-card,
+    #startScreen form, .start-screen form, .start form {
+      grid-template-columns: 210px 1fr !important;
+      padding: 8px !important;
+      gap: 8px !important;
+    }
+    #codeGrid, .code-grid {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 5px !important;
+    }
+    #startScreen .pre2-entry-number,
+    #startScreen .code-choice,
+    #startScreen .code-btn,
+    #startScreen .car-choice {
+      min-height: 35px !important;
+      height: 35px !important;
+      font-size: 23px !important;
+    }
+  }
+</style>
+<script>
+(function(){
+  var CODES = ["1847","7128","4561","1472","9350","2684","5093","6217","8034","3905","2749","8156","6420","5308","9712","1086","3497","7862","2059","4618","9270","6831","7504","3129"];
+  var pre2EnteredThisSession = false;
+  function q(sel, root){ return (root || document).querySelector(sel); }
+  function qa(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function startRoot(){ return q("#startScreen") || q(".start-screen") || q(".start"); }
+  function ensureCodeGrid(root){
+    var grid = q("#codeGrid", root) || q(".code-grid", root);
+    if (!grid) {
+      grid = document.createElement("div");
+      grid.id = "codeGrid";
+      grid.className = "code-grid";
+      (q(".start-card", root) || q("form", root) || root).appendChild(grid);
+    }
+    var buttons = qa(".pre2-entry-number,.code-choice,.code-btn,.car-choice,[data-code]", grid);
+    if (buttons.length !== CODES.length) {
+      grid.innerHTML = "";
+      CODES.forEach(function(code){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pre2-entry-number code-choice";
+        b.dataset.code = code;
+        b.textContent = code;
+        grid.appendChild(b);
+      });
+    } else {
+      buttons.forEach(function(b, i){
+        var code = b.dataset.code || (b.textContent || "").match(/\d{4}/)?.[0] || CODES[i];
+        b.dataset.code = code;
+        b.classList.add("pre2-entry-number");
+        b.textContent = code;
+      });
+    }
+    return grid;
+  }
+  function enterProject(code, root, button){
+    pre2EnteredThisSession = true;
+    var input = q("#studentCode") || q("input[readonly]", root) || q("input", root);
+    if (input) {
+      input.value = code;
+      input.dispatchEvent(new Event("input", { bubbles:true }));
+      input.dispatchEvent(new Event("change", { bubbles:true }));
+    }
+    qa(".pre2-entry-number,.code-choice,.code-btn,.car-choice", root).forEach(function(b){ b.classList.remove("selected"); });
+    if (button) button.classList.add("selected");
+    setTimeout(function(){
+      var app = q("#app");
+      if (app && !app.classList.contains("hidden")) return;
+      var startButton = q("#startBtn", root) || q("button[type=submit]", root);
+      var form = q("#startForm", root) || q("form", root);
+      if (startButton) startButton.click();
+      else if (form) form.dispatchEvent(new Event("submit", { bubbles:true, cancelable:true }));
+      setTimeout(function(){
+        var app = q("#app");
+        if (app && app.classList.contains("hidden")) {
+          app.classList.remove("hidden");
+        }
+        root.classList.add("hidden");
+      }, 80);
+    }, 20);
+  }
+  function enforceEntryGate(){
+    var root = startRoot();
+    if (!root) return;
+    var app = q("#app");
+    var input = q("#studentCode") || q("input[readonly]", root) || q("input", root);
+    if (!pre2EnteredThisSession) {
+      if (input) {
+        input.value = "";
+        input.dispatchEvent(new Event("input", { bubbles:true }));
+        input.dispatchEvent(new Event("change", { bubbles:true }));
+      }
+      root.classList.remove("hidden");
+      root.style.display = "grid";
+      if (app) app.classList.add("hidden");
+    }
+  }
+  function wire(){
+    var root = startRoot();
+    if (!root) return;
+    var grid = ensureCodeGrid(root);
+    enforceEntryGate();
+    if (root.dataset.pre2UniformEntryWired === "1") return;
+    root.dataset.pre2UniformEntryWired = "1";
+    root.addEventListener("click", function(e){
+      var button = e.target.closest(".pre2-entry-number,.code-choice,.code-btn,.car-choice,[data-code]");
+      if (!button || !root.contains(button)) return;
+      var code = button.dataset.code || (button.textContent || "").match(/\d{4}/)?.[0];
+      if (!code) return;
+      e.preventDefault();
+      e.stopPropagation();
+      enterProject(code, root, button);
+    }, true);
+    grid.addEventListener("click", function(){ setTimeout(function(){ ensureCodeGrid(root); }, 25); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
+  setTimeout(enforceEntryGate, 120);
+  setTimeout(enforceEntryGate, 500);
+})();
+
+
+function p26SubmitOnly(event){
+  if(!confirm("Are you sure you want to submit your work?")){ event.preventDefault(); return; }
+  try{ if(typeof saveAdmin==="function") saveAdmin(); }catch(e){}
+  try{ if(typeof saveAdminFields==="function") saveAdminFields(); }catch(e){}
+  try{ if(typeof saveAdminInput==="function") saveAdminInput({target: document.getElementById("teacherComments")}); }catch(e){}
+  try{ if(typeof savePageAdmin==="function") savePageAdmin(); }catch(e){}
+  try{ if(typeof saveTime==="function") saveTime(); }catch(e){}
+  try{ if(typeof savePageTime==="function") savePageTime(); }catch(e){}
+  try{ if(typeof state!=="undefined" && state){ state.finishedAt = new Date().toISOString(); } }catch(e){}
+  try{ if(typeof recordInteraction==="function") recordInteraction("submit", { normalPost:true }); }catch(e){}
+  try{ if(typeof fillNetlifyFields==="function") fillNetlifyFields(); }catch(e){}
+  try{ if(typeof fillNetlify==="function") fillNetlify(); }catch(e){}
+  try{ if(typeof syncHiddenFields==="function") syncHiddenFields(); }catch(e){}
+  try{ if(typeof store==="function") store(); }catch(e){}
+  try{ if(typeof saveState==="function") saveState(); }catch(e){}
+}
+
+if(typeof el!=="undefined" && el.netlifyForm){el.netlifyForm.addEventListener("submit", p26SubmitOnly);}
+</script>
+<!-- PRE2_UNIFORM_ENTRY_END -->
+
+
+
+
+<script id="pre2-landing-number-autostart">
+(function(){
+  function getSid(){
+    var params=new URLSearchParams(location.search);
+    return params.get("student_id") || sessionStorage.getItem("pre2StudentId") || localStorage.getItem("pre2StudentId") || "";
+  }
+  function setStudentFields(sid){
+    ["studentCode","studentId","studentIdInput"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){el.value=sid;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}
+    });
+  }
+  function clickMatchingCode(sid){
+    var buttons=Array.from(document.querySelectorAll("#codeGrid button, .code-grid button, .code-choice, .code-btn, .pre2-entry-number, [data-code]"));
+    var match=buttons.find(function(b){return (b.dataset&&b.dataset.code===sid)||(b.textContent||"").indexOf(sid)!==-1;})||buttons[0];
+    if(match){match.click();return true;}
+    return false;
+  }
+  function showApp(){
+    var app=document.getElementById("app")||document.querySelector(".app");
+    var start=document.getElementById("startScreen")||document.querySelector(".start-screen")||document.querySelector(".start");
+    if(app) app.classList.remove("hidden");
+    if(start) start.classList.add("hidden");
+  }
+  function run(tries){
+    var sid=getSid();
+    if(!sid) return;
+    sessionStorage.setItem("pre2StudentId",sid);
+    localStorage.setItem("pre2StudentId",sid);
+    setStudentFields(sid);
+    if(clickMatchingCode(sid)){setTimeout(showApp,80);return;}
+    if(tries<30) setTimeout(function(){run(tries+1);},100);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){run(0);}); else run(0);
+})();
+</script>
+
+<script id="linecat-stable-random-options">
+(function(){
+  window.pre2StableOptions = window.pre2StableOptions || {};
+  function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  window.pre2LineOptions=function(key,answer,min,max){
+    const map=window.pre2StableOptions;
+    if(map[key]) return map[key];
+    const rev=Number(String(answer).split('').reverse().join(''));
+    const s=new Set([answer,answer-1,answer+1,answer-2,answer+2,rev]);
+    while(s.size<10) s.add(Math.max(min,Math.min(max,answer-8+Math.floor(Math.random()*17))));
+    const arr=shuffle([...s].filter(n=>Number.isFinite(n)&&n>=min&&n<=max));
+    if(!arr.includes(answer)) arr[0]=answer;
+    map[key]=shuffle(arr).slice(0,10);
+    return map[key];
+  };
+})();
+</script>
+<script id="pre2-finished-marker">
+(function(){
+  var FILE="linecatpre2.html";
+  function mark(){
+    try{
+      var finished=JSON.parse(localStorage.getItem("pre2Finished")||"{}");
+      finished[FILE]=true;
+      localStorage.setItem("pre2Finished",JSON.stringify(finished));
+      sessionStorage.setItem("p26-pre2-last-submitted-project",FILE);
+    }catch(e){}
+  }
+  document.addEventListener("submit",function(e){
+    if(e.target&&e.target.id==="netlifySubmissionForm") mark();
+  },true);
+})();
+</script>
+</body></html>
+
+
+
+
+

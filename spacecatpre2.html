@@ -1,0 +1,419 @@
+﻿<!doctype html><html lang="en"><head>
+<script id="pre2-fresh-reset-all">
+(function(){
+  var params = new URLSearchParams(location.search);
+  if (params.get("fresh") !== "1") return;
+  var file = (location.pathname.split(/[\\/]/).pop() || "").replace(/\.html?$/i, "").toLowerCase();
+  var aliases = [file, file.replace(/pre2$/i, ""), file.replace(/^cat/, ""), file.replace(/^orderstackcat/, "orderstackcat")].filter(Boolean);
+  try {
+    Object.keys(localStorage).forEach(function(k){
+      var lk = k.toLowerCase();
+      if (aliases.some(function(a){ return a && lk.indexOf(a) >= 0; })) localStorage.removeItem(k);
+    });
+  } catch(e) {}
+  params.delete("fresh");
+  var qs = params.toString();
+  history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+})();
+</script>
+
+
+
+
+<script id="pre2-fresh-start-reset">
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  if (params.get("fresh") !== "1") return;
+  ["p26-spacecat-v1"].forEach(function(key){ localStorage.removeItem(key); });
+  params.delete("fresh");
+  var next = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+  window.history.replaceState(null, "", next);
+})();
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SpaceCatPre2</title>
+<style>
+:root{--ink:#202020;--sky:#a9d8ef;--soft:#eef8ff;--cream:#fffdf0;--green:#c9f4c5;--blue:#4f8cff;--red:#f35b5b;--ten:#40b66b;--one:#9b5de5}*{box-sizing:border-box}body{margin:0;background:var(--soft);font-family:"Century Gothic","Trebuchet MS",Arial,sans-serif;color:var(--ink)}button,select,input{font:inherit}.hidden{display:none!important}.start{min-height:100vh;padding:8px;display:grid;place-items:center;overflow:hidden}.start-card{width:min(1180px,98vw);height:min(710px,96vh);background:#fff;border:4px solid var(--ink);border-radius:12px;box-shadow:8px 8px 0 var(--sky);display:grid;grid-template-columns:330px 1fr;grid-template-rows:auto 1fr;gap:12px 16px;padding:12px;overflow:hidden}.title{grid-column:1/-1;display:flex;align-items:center;gap:12px;border-bottom:4px solid var(--ink);padding-bottom:8px}.title img{width:72px;height:72px;object-fit:contain}.title h1{font-size:clamp(34px,5vw,56px);margin:0;line-height:1}.entry-left{display:grid;gap:12px;align-content:start}.entry-left label{font-size:28px;font-weight:900}#studentCode{height:70px;border:4px solid var(--ink);font-size:38px;font-weight:900;text-align:center;background:#fff}#startBtn{min-height:90px;border:4px solid var(--ink);border-radius:16px;background:var(--green);font-size:40px;font-weight:900;box-shadow:5px 6px 0 var(--sky);cursor:pointer}.hint{font-size:19px;font-weight:800;border:3px solid var(--ink);background:var(--cream);padding:10px;border-radius:10px;margin:0}.code-grid{display:grid;grid-template-columns:repeat(6,minmax(78px,1fr));gap:8px;align-content:start;overflow:hidden}.code-btn{height:76px;border:4px solid var(--ink);border-radius:14px;background:var(--cream);font-size:28px;font-weight:900;line-height:1;box-shadow:3px 4px 0 var(--sky);cursor:pointer}.code-btn small{display:block;font-size:18px;margin-top:4px}.code-btn.selected{background:#eaffef;outline:5px solid #16a34a}.app{min-height:100vh;padding:10px;display:grid;grid-template-columns:250px 1fr;gap:10px}.side,.top,.card{background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--sky);border-radius:8px}.side{padding:10px;display:flex;flex-direction:column;gap:9px}.side h2{font-size:28px;margin:0}.metric{display:flex;justify-content:space-between;border-bottom:1px solid #ccd;padding:4px 0;font-weight:800}.timer{font-variant-numeric:tabular-nums}.side button,.side select{min-height:44px;border:3px solid var(--ink);background:#eef8ff;font-weight:900}.main{display:flex;flex-direction:column;gap:10px;min-width:0}.top{padding:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top img{width:58px;height:58px;object-fit:contain}.top h2{font-size:clamp(30px,4vw,48px);margin:0;flex:1}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav button,.nav select{min-height:52px;border:3px solid var(--ink);background:white;font-size:21px;font-weight:900;padding:0 12px}.submit{background:var(--green)!important}.card{padding:14px;display:grid;gap:12px}.prompt{font-size:clamp(24px,3.2vw,40px);font-weight:900;margin:0}.work{display:grid;grid-template-columns:minmax(380px,1fr) 300px;gap:14px}.answer{display:grid;gap:10px;align-content:start}.answer label{font-size:22px;font-weight:900}.answer select{height:72px;border:4px solid var(--ink);font-size:32px;font-weight:900;background:#fff}.feedback{font-size:21px;font-weight:900;border:3px solid var(--ink);background:var(--cream);padding:10px;border-radius:8px}.big-number{font-size:clamp(82px,14vw,160px);font-weight:900;text-align:center;background:var(--cream);border:4px solid var(--ink);border-radius:12px;padding:18px}.blocks{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.ten{width:34px;height:170px;border:3px solid var(--ink);background:repeating-linear-gradient(to bottom,var(--ten) 0 15px,#19733c 16px 18px,var(--ten) 19px 34px);border-radius:6px}.one{width:34px;height:34px;border:3px solid var(--ink);background:var(--one);border-radius:6px}.hundred{width:120px;height:120px;border:3px solid var(--ink);background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(0,0,0,.25) 11px 12px),repeating-linear-gradient(90deg,var(--red) 0 10px,rgba(0,0,0,.25) 11px 12px);border-radius:6px}.mini-bank{display:flex;gap:10px;align-items:end;flex-wrap:wrap;border:3px dashed #555;padding:10px;background:#f8fafc}.bank-btn{display:grid;place-items:center;gap:4px;border:3px solid var(--ink);background:#fff;padding:7px;cursor:pointer}.pad{min-height:230px;border:4px dashed #1f6f9f;border-radius:10px;background:#f8fbff;padding:10px;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.placed{cursor:grab}.placed:hover{outline:3px solid #111}.choice-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.order-slot{min-height:80px;border:4px dashed #777;background:#fff;display:grid;place-items:center;border-radius:10px}.order-slot select{width:100%;height:100%;font-size:26px;font-weight:900;border:0;background:transparent;text-align:center}.number-bank{display:flex;gap:8px;flex-wrap:wrap}.num-chip{border:3px solid var(--ink);background:var(--cream);font-size:30px;font-weight:900;padding:10px 16px;border-radius:8px}.num-chip.used{background:#ddd}.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(240px,1fr));gap:12px}.compare-row{display:grid;grid-template-columns:1fr 86px 1fr;gap:10px;align-items:center;font-size:34px;font-weight:900}.compare-row select{height:62px;border:4px solid var(--ink);font-size:28px;font-weight:900;text-align:center}.chart{display:grid;grid-template-columns:repeat(10,44px);gap:3px}.cell{width:44px;height:34px;border:2px solid #777;border-radius:7px;display:grid;place-items:center;font-weight:900;background:white;cursor:pointer}.cell.green{background:#bcf7cf}.cell.red{background:#fecaca}.netlify-form{display:none}@media(max-width:900px){.start-card{grid-template-columns:1fr;height:auto;min-height:96vh}.code-grid{grid-template-columns:repeat(4,1fr)}.app{grid-template-columns:1fr}.side{order:2}.work{grid-template-columns:1fr}.compare-grid{grid-template-columns:1fr}.chart{grid-template-columns:repeat(10,1fr)}.cell{width:auto}.big-number{font-size:70px}}.prompt{font-size:clamp(20px,2.1vw,28px)!important;line-height:1.15}.big-number{font-size:clamp(46px,7vw,86px)!important;padding:10px!important}</style>
+<script id="single-entry-guard">
+(function(){
+  var params=new URLSearchParams(location.search);
+  var sid=params.get("student_id") || sessionStorage.getItem("pre2StudentId") || localStorage.getItem("pre2StudentId") || "";
+  if(!sid){ location.replace("index.html"); return; }
+  document.documentElement.classList.add("single-entry-mode");
+})();
+</script>
+<style id="single-entry-hide">
+.single-entry-mode #startScreen,
+.single-entry-mode .start { display:none !important; }
+</style>
+
+<style id="spacecat-size-fix">.prompt{font-size:clamp(20px,2.1vw,28px)!important;line-height:1.15}.big-number{font-size:clamp(46px,7vw,86px)!important;padding:10px!important}</style></head><body>
+<section id="startScreen" class="start"><div class="start-card"><div class="title"><img src="big-bear-math-logo.png" alt="Big Bear Math logo"><h1>SpaceCatPre2</h1></div><div class="entry-left"><label for="studentCode">Student Code</label><input id="studentCode" readonly><button id="startBtn" type="button">Start</button><p class="hint">Press a number button, then press Start.</p></div><div id="codeGrid" class="code-grid"></div></div></section>
+<main id="app" class="app hidden"><aside class="side"><h2>Admin</h2><div class="metric"><span>Student</span><strong id="studentOut"></strong></div><div class="metric"><span>Project</span><strong>SpaceCatPre2</strong></div><div class="metric"><span>Total</span><strong id="totalTimer" class="timer">00:00</strong></div><div class="metric"><span>Page</span><strong id="pageTimer" class="timer">00:00</strong></div><div class="metric"><span>Date</span><strong id="dateOut"></strong></div><div class="metric"><span>Page</span><strong id="pageOut"></strong></div><label><strong>Go to page</strong><select id="pageJump"></select></label><button id="checkBtn" type="button">Check Page</button><button id="pdfBtn" type="button">PDF Report</button><button id="resetBtn" type="button">Reset Page</button><div id="feedback" class="feedback">Start the activity.</div></aside><section class="main"><div class="top"><img src="big-bear-math-logo.png" alt=""><h2>SpaceCatPre2</h2><div class="nav"><button id="backBtn" type="button">Back</button><button id="nextBtn" type="button">Next</button><button class="submit" id="submitWork" type="submit" form="netlifySubmissionForm">Submit</button></div></div><div id="taskCard" class="card"></div></section></main>
+<form id="netlifySubmissionForm" class="netlify-form" name="spacecatpre2-submission" method="POST" data-netlify="true" netlify action="index.html?finished=spacecatpre2.html#finished" enctype="application/x-www-form-urlencoded"><input type="hidden" name="form-name" value="spacecatpre2-submission"><input type="hidden" name="project" value="SpaceCatPre2"><input type="hidden" name="student_id" id="nfStudent"><input type="hidden" name="finished_at" id="nfFinished"><input type="hidden" name="summary" id="nfSummary"><input type="hidden" name="pages" id="nfPages"><input type="hidden" name="interactions" id="nfInteractions"></form>
+<script>
+(()=>{const CFG={"name":"SpaceCatPre2","type":"hundred","pages":[{"a":3,"b":8},{"a":23,"b":8}]};const FILE="spacecatpre2.html";const CODES=["1847","7128","4561","1472","9350","2684","5093","6217","8034","3905","2749","8156","6420","5308","9712","1086","3497","7862","2059","4618","9270","6831","7504","3129"];const EMOJIS=["ðŸ±","ðŸŽˆ","ðŸŒ¼","ðŸš©","â­","ðŸŽ","ðŸš—","ðŸŽ¯","ðŸŒ™","ðŸ§©","ðŸ€","ðŸŽ¨","ðŸš€","ðŸ¦‹","ðŸª","ðŸŽµ","ðŸŒŸ","ðŸ§¸","âš½","ðŸŒˆ","ðŸ‰","ðŸ””","ðŸ","ðŸ“˜"];const STORAGE_KEY='p26-'+FILE.replace('.html','')+'-clean';const doneKey='p26-pre2-submitted-projects';const el={start:byId('startScreen'),app:byId('app'),grid:byId('codeGrid'),studentCode:byId('studentCode'),startBtn:byId('startBtn'),studentOut:byId('studentOut'),totalTimer:byId('totalTimer'),pageTimer:byId('pageTimer'),dateOut:byId('dateOut'),pageOut:byId('pageOut'),pageJump:byId('pageJump'),task:byId('taskCard'),feedback:byId('feedback'),backBtn:byId('backBtn'),nextBtn:byId('nextBtn'),checkBtn:byId('checkBtn'),resetBtn:byId('resetBtn'),pdfBtn:byId('pdfBtn'),form:byId('netlifySubmissionForm'),nfStudent:byId('nfStudent'),nfFinished:byId('nfFinished'),nfSummary:byId('nfSummary'),nfPages:byId('nfPages'),nfInteractions:byId('nfInteractions')};function byId(id){return document.getElementById(id)}function now(){return new Date().toISOString()}function clock(ms){ms=Math.max(0,Math.floor(ms/1000));return String(Math.floor(ms/60)).padStart(2,'0')+':'+String(ms%60).padStart(2,'0')}function shuf(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}function pageSeed(pg,i){return{page:i+1,prompt:promptFor(pg),answer:null,correctAnswer:correctFor(pg),isCorrect:false,attempts:0,pageMs:0,dateOpened:'',firstAttemptAt:null,timeToCorrectMs:null,interactions:[],work:{}}}function fresh(){return{studentId:'',startedAt:null,finishedAt:null,pageIndex:0,totalMs:0,pages:CFG.pages.map(pageSeed),interactions:[]}}localStorage.removeItem(STORAGE_KEY);let state=fresh(),totalStartedAt=Date.now(),pageStartedAt=Date.now();function p(){return state.pages[state.pageIndex]}function src(){return CFG.pages[state.pageIndex]}function log(type,data={}){const item={at:now(),page:state.pageIndex+1,type,...data};state.interactions.push(item);p().interactions.push(item)}function store(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}function saveTime(){if(state.studentId){p().pageMs+=Date.now()-pageStartedAt;pageStartedAt=Date.now()}}function promptFor(pg){if(CFG.type==='word')return 'What is this two-digit number in words?';if(CFG.type==='colorblocks')return 'Colour in the base ten blocks to show '+pg.n+'.';if(CFG.type==='buildblocks')return 'Build '+pg.n+' with base-ten blocks.';if(CFG.type==='order')return 'Put the numbers in order from least to greatest.';if(CFG.type==='compare')return 'Choose <, >, or = for each pair.';if(CFG.type==='hundred')return 'Use the 100s chart to solve '+pg.a+' + '+pg.b+'.';if(CFG.type==='tensones')return 'Show '+pg.n+' using tens and ones.';return 'Complete the page.'}function correctFor(pg){if(CFG.type==='word')return pg.word;if(CFG.type==='colorblocks'||CFG.type==='buildblocks')return String(pg.n);if(CFG.type==='tensones')return Math.floor(pg.n/10)+' tens and '+(pg.n%10)+' ones';if(CFG.type==='order')return [...pg.nums].sort((a,b)=>a-b).join(', ');if(CFG.type==='compare')return pg.pairs.map(([a,b])=>a>b?'>':a<b?'<':'=').join(', ');if(CFG.type==='hundred')return String(pg.a+pg.b);return ''}function renderEntry(){el.grid.innerHTML='';CODES.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='code-btn'+(el.studentCode.value===c?' selected':'');b.innerHTML=c+'<small>'+EMOJIS[i]+'</small>';b.onclick=()=>{el.studentCode.value=c;renderEntry()};el.grid.appendChild(b)})}function start(){const code=el.studentCode.value.trim();if(!code){alert('Press a student number first.');return}state=fresh();state.studentId=code;state.startedAt=now();state.pages[0].dateOpened=now();totalStartedAt=Date.now();pageStartedAt=Date.now();log('start',{studentId:code});el.start.classList.add('hidden');el.app.classList.remove('hidden');render();store()}function nav(i){saveTime();state.pageIndex=Math.max(0,Math.min(CFG.pages.length-1,i));p().dateOpened=p().dateOpened||now();pageStartedAt=Date.now();render();store()}function render(){el.studentOut.textContent=state.studentId;el.dateOut.textContent=new Date().toLocaleDateString();el.pageOut.textContent=(state.pageIndex+1)+' of '+CFG.pages.length;el.pageJump.innerHTML=CFG.pages.map((_,i)=>'<option value="'+i+'" '+(i===state.pageIndex?'selected':'')+'>Page '+(i+1)+'</option>').join('');el.backBtn.disabled=state.pageIndex===0;el.nextBtn.disabled=state.pageIndex===CFG.pages.length-1;el.task.innerHTML='<p class="prompt">'+promptFor(src())+'</p>'+activityHtml();wireActivity();el.feedback.textContent=p().attempts?(p().isCorrect?'Correct.':'Try again.'):'Complete the activity, then check the page.'}function opts(nums,val){return '<option value="">ðŸ±</option>'+nums.map(n=>'<option value="'+n+'" '+(String(n)===String(val)?'selected':'')+'>'+n+'</option>').join('')}function activityHtml(){const pg=src(),pgs=p();if(CFG.type==='word'){const o=shuf([pg.word,'forty-two','thirty-four','twenty-six','seventeen','fifty'].filter((v,i,a)=>a.indexOf(v)===i)).slice(0,5);if(!o.includes(pg.word))o[0]=pg.word;return '<div class="work"><div class="big-number">'+pg.n+'</div><div class="answer"><label>Answer<select data-field="answer">'+opts(shuf(o),pgs.answer)+'</select></label></div></div>'}if(CFG.type==='tensones'){return tensOnesHtml(pg.n)}if(CFG.type==='colorblocks'){return colorBlocksHtml(pg.n)}if(CFG.type==='buildblocks'){return buildBlocksHtml(pg.n)}if(CFG.type==='order'){return orderHtml(pg.nums)}if(CFG.type==='compare'){return compareHtml(pg.pairs)}if(CFG.type==='hundred'){return hundredHtml(pg)}return ''}function tensOnesHtml(n){const tens=Math.floor(n/10),ones=n%10;const w=p().work;return '<div class="work"><div><div class="blocks">'+Array.from({length:tens},()=>'<div class="ten"></div>').join('')+Array.from({length:ones},()=>'<div class="one"></div>').join('')+'</div></div><div class="answer"><label>Tens<select data-field="tens">'+opts([0,1,2,3,4,5,6,7,8,9],w.tens)+'</select></label><label>Ones<select data-field="ones">'+opts([0,1,2,3,4,5,6,7,8,9],w.ones)+'</select></label></div></div>'}function colorBlocksHtml(n){const tens=Math.floor(n/10),ones=n%10,w=p().work;w.tens=w.tens||0;w.ones=w.ones||0;return '<div class="work"><div><p><strong>Click blocks to colour them.</strong></p><div class="blocks">'+Array.from({length:Math.max(tens,1)},(_,i)=>'<div class="ten pick '+(i<w.tens?'sel':'')+'" data-kind="tens" data-index="'+i+'"></div>').join('')+Array.from({length:Math.max(ones,9)},(_,i)=>'<div class="one pick '+(i<w.ones?'sel':'')+'" data-kind="ones" data-index="'+i+'"></div>').join('')+'</div></div><div class="answer"><div class="feedback">Selected: '+w.tens+' tens and '+w.ones+' ones</div></div></div>'}function buildBlocksHtml(n){const w=p().work;w.blocks=w.blocks||[];return '<div class="work"><div><div class="mini-bank"><button class="bank-btn" data-add="100"><div class="hundred"></div><b>100</b></button><button class="bank-btn" data-add="10"><div class="ten"></div><b>10</b></button><button class="bank-btn" data-add="1"><div class="one"></div><b>1</b></button></div><p><strong>Double-click a block on the pad to remove it.</strong></p><div class="pad" id="pad">'+w.blocks.map((v,i)=>blockHtml(v,'placed',i)).join('')+'</div></div><div class="answer"><div class="feedback">Build the target number.</div></div></div>'}function blockHtml(v,cls,i){return '<div class="'+cls+'" data-remove="'+i+'">'+(v===100?'<div class="hundred"></div>':v===10?'<div class="ten"></div>':'<div class="one"></div>')+'</div>'}function orderHtml(nums){const w=p().work;w.slots=w.slots||Array(nums.length).fill('');const options=nums.map(String);return '<div class="number-bank">'+nums.map(n=>'<span class="num-chip '+(w.slots.includes(String(n))?'used':'')+'">'+n+'</span>').join('')+'</div><div class="choice-grid">'+w.slots.map((v,i)=>'<div class="order-slot"><select data-slot="'+i+'">'+opts(options,v)+'</select></div>').join('')+'</div>'}function compareHtml(pairs){const w=p().work;w.signs=w.signs||Array(pairs.length).fill('');return '<div class="compare-grid">'+pairs.map(([a,b],i)=>'<div class="compare-row"><span>'+a+'</span><select data-sign="'+i+'"><option value="">?</option><option '+(w.signs[i]=='<'?'selected':'')+'>&lt;</option><option '+(w.signs[i]=='='?'selected':'')+'>=</option><option '+(w.signs[i]=='>'?'selected':'')+'>&gt;</option></select><span>'+b+'</span></div>').join('')+'</div>'}function hundredHtml(pg){const w=p().work;return '<div class="work"><div><div class="big-number">'+pg.a+' + '+pg.b+' =</div><div class="chart">'+Array.from({length:100},(_,i)=>{const n=i+1;const c=(w.green||[]).includes(n)?' green':(w.red||[]).includes(n)?' red':'';return '<button type="button" class="cell'+c+'" data-cell="'+n+'">'+n+'</button>'}).join('')+'</div></div><div class="answer"><label>Answer<select data-field="answer">'+opts(answerOptions(pg.a+pg.b),p().answer)+'</select></label></div></div>'}function answerOptions(ans){const s=new Set([ans,ans-2,ans-1,ans+1,ans+2,Number(String(ans).split('').reverse().join(''))]);while(s.size<10)s.add(Math.max(0,ans-8+Math.floor(Math.random()*17)));return shuf([...s].filter(n=>n>=0&&n<=100)).slice(0,10)}function wireActivity(){document.querySelectorAll('[data-field]').forEach(x=>x.onchange=()=>{p().answer=x.value;log('changed-answer',{value:x.value});store();render()});document.querySelectorAll('[data-slot]').forEach(x=>x.onchange=()=>{p().work.slots[Number(x.dataset.slot)]=x.value;log('changed-slot',{slot:x.dataset.slot,value:x.value});store();render()});document.querySelectorAll('[data-sign]').forEach(x=>x.onchange=()=>{p().work.signs[Number(x.dataset.sign)]=x.value;log('changed-sign',{row:x.dataset.sign,value:x.value});store();render()});document.querySelectorAll('.pick').forEach(x=>x.onclick=()=>{const kind=x.dataset.kind,idx=Number(x.dataset.index),w=p().work;if(kind==='tens')w.tens=(idx<w.tens?idx:idx+1);else w.ones=(idx<w.ones?idx:idx+1);log('clicked-block',{kind,index:idx});store();render()});document.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>{const w=p().work;w.blocks=w.blocks||[];w.blocks.push(Number(x.dataset.add));log('add-block',{value:x.dataset.add});store();render()});document.querySelectorAll('[data-remove]').forEach(x=>x.ondblclick=()=>{p().work.blocks.splice(Number(x.dataset.remove),1);log('remove-block');store();render()});document.querySelectorAll('[data-cell]').forEach(x=>{x.onclick=()=>{const n=Number(x.dataset.cell),w=p().work;w.green=w.green||[];w.red=w.red||[];if(w.green.includes(n))w.green=w.green.filter(v=>v!==n);else w.green.push(n);store();render()};x.ondblclick=()=>{const n=Number(x.dataset.cell),w=p().work;w.green=(w.green||[]).filter(v=>v!==n);w.red=w.red||[];if(w.red.includes(n))w.red=w.red.filter(v=>v!==n);else w.red.push(n);store();render()}})}function check(){const pg=src(),pgs=p();pgs.attempts++;if(!pgs.firstAttemptAt)pgs.firstAttemptAt=now();pgs.isCorrect=isCorrect();if(pgs.isCorrect&&!pgs.timeToCorrectMs)pgs.timeToCorrectMs=pgs.pageMs+(Date.now()-pageStartedAt);pgs.answer=answerRecord();log('check',{correct:pgs.isCorrect,answer:pgs.answer,correctAnswer:pgs.correctAnswer});render();store()}function answerRecord(){const pg=src(),w=p().work;if(CFG.type==='word'||CFG.type==='hundred')return p().answer||'';if(CFG.type==='tensones')return (w.tens||'?')+' tens and '+(w.ones||'?')+' ones';if(CFG.type==='colorblocks')return ((w.tens||0)*10+(w.ones||0)).toString();if(CFG.type==='buildblocks')return ((w.blocks||[]).reduce((a,b)=>a+b,0)).toString();if(CFG.type==='order')return (w.slots||[]).join(', ');if(CFG.type==='compare')return (w.signs||[]).join(', ');return ''}function isCorrect(){const pg=src(),w=p().work;if(CFG.type==='word')return p().answer===pg.word;if(CFG.type==='hundred')return Number(p().answer)===pg.a+pg.b;if(CFG.type==='tensones')return Number(w.tens)===Math.floor(pg.n/10)&&Number(w.ones)===pg.n%10;if(CFG.type==='colorblocks')return (Number(w.tens||0)*10+Number(w.ones||0))===pg.n;if(CFG.type==='buildblocks')return (w.blocks||[]).reduce((a,b)=>a+b,0)===pg.n;if(CFG.type==='order')return (w.slots||[]).map(Number).join(', ')===correctFor(pg);if(CFG.type==='compare')return (w.signs||[]).join(', ')===correctFor(pg);return false}function resetPage(){state.pages[state.pageIndex]=pageSeed(src(),state.pageIndex);state.pages[state.pageIndex].dateOpened=now();pageStartedAt=Date.now();render();store()}function fill(){saveTime();state.finishedAt=now();state.totalMs=Date.now()-totalStartedAt;state.pages.forEach((pg,i)=>{const old=state.pageIndex;state.pageIndex=i;pg.answer=answerRecord();pg.isCorrect=isCorrect();state.pageIndex=old});el.nfStudent.value=state.studentId;el.nfFinished.value=state.finishedAt;el.nfSummary.value=JSON.stringify({project:CFG.name,studentId:state.studentId,totalTime:clock(state.totalMs),pagesCorrect:state.pages.filter(x=>x.isCorrect).length,pagesTotal:state.pages.length,finishedAt:state.finishedAt});el.nfPages.value=JSON.stringify(state.pages);el.nfInteractions.value=JSON.stringify(state.interactions);store()}function markDone(){const list=JSON.parse(localStorage.getItem(doneKey)||'[]');if(!list.includes(FILE))list.push(FILE);localStorage.setItem(doneKey,JSON.stringify(list));sessionStorage.setItem('p26-pre2-last-submitted-project',FILE)}function submit(e){if(!state.studentId){e.preventDefault();alert('Press a student number first.');return}if(!confirm('Submit this work now?')){e.preventDefault();return}log('submit',{complete:true});fill();markDone();if(location.protocol==='file:'){e.preventDefault();location.href='index.html#finished'}}function report(){fill();const rows=state.pages.map(pg=>'<tr><td>'+pg.page+'</td><td>'+pg.prompt+'</td><td>'+String(pg.answer||'')+'</td><td>'+pg.correctAnswer+'</td><td>'+(pg.isCorrect?'Yes':'No')+'</td><td>'+pg.attempts+'</td><td>'+clock(pg.pageMs)+'</td><td>'+(pg.dateOpened?new Date(pg.dateOpened).toLocaleString():'')+'</td></tr>').join('');const h='<!doctype html><html><head><title>'+CFG.name+' Report</title><style>body{font-family:Arial,sans-serif;color:#102a43;padding:24px}h1{font-size:34px;color:#0f4c81}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border:1px solid #777;padding:8px;vertical-align:top}th{background:#dbeafe;color:#0f4c81}</style></head><body><h1>'+CFG.name+' Report</h1><p><b>Student:</b> '+state.studentId+'</p><p><b>Total time:</b> '+clock(state.totalMs)+'</p><table><thead><tr><th>Page</th><th>Question</th><th>Student Answer</th><th>Correct Answer</th><th>Correct?</th><th>Attempts</th><th>Page Time</th><th>Date / Time</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>';const w=window.open('','_blank');if(!w){alert('Allow popups to view the PDF report.');return}w.document.open();w.document.write(h);w.document.close()}el.startBtn.onclick=start;el.backBtn.onclick=()=>nav(state.pageIndex-1);el.nextBtn.onclick=()=>nav(state.pageIndex+1);el.pageJump.onchange=()=>nav(Number(el.pageJump.value));el.checkBtn.onclick=check;el.resetBtn.onclick=resetPage;el.pdfBtn.onclick=report;el.form.addEventListener('submit',submit);setInterval(()=>{if(state.studentId){el.totalTimer.textContent=clock(Date.now()-totalStartedAt);el.pageTimer.textContent=clock(p().pageMs+(Date.now()-pageStartedAt))}},500);renderEntry();})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+<!-- PRE2_UNIFORM_ENTRY_START -->
+<style>
+  #startScreen, .start-screen, .start {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+    min-height: 100vh !important;
+    height: 100vh !important;
+    padding: 10px !important;
+    overflow: hidden !important;
+    display: grid !important;
+    place-items: center !important;
+    background: #eef8ff !important;
+  }
+  #startScreen.hidden, .start-screen.hidden, .start.hidden {
+    display: none !important;
+  }
+  #startScreen .start-card, .start-screen .start-card, .start .start-card,
+  #startScreen form, .start-screen form, .start form {
+    width: min(1080px, 98vw) !important;
+    max-height: 96vh !important;
+    overflow: hidden !important;
+    border: 4px solid #202020 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 8px 8px 0 #a9d8ef !important;
+    padding: 12px !important;
+    display: grid !important;
+    grid-template-columns: 260px 1fr !important;
+    grid-template-rows: auto 1fr !important;
+    gap: 10px 14px !important;
+    align-items: start !important;
+  }
+  #startScreen .title, #startScreen .start-title,
+  .start-screen .title, .start-screen .start-title,
+  .start .title, .start .start-title {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 0 0 8px 0 !important;
+    border-bottom: 4px solid #202020 !important;
+  }
+  #startScreen .title img, #startScreen .start-title img,
+  .start-screen .title img, .start-screen .start-title img,
+  .start .title img, .start .start-title img {
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    object-fit: contain !important;
+  }
+  #startScreen h1, .start-screen h1, .start h1 {
+    font-size: clamp(32px, 5vw, 50px) !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    color: #202020 !important;
+  }
+  #startScreen .entry-left, .start-screen .entry-left, .start .entry-left,
+  #startScreen .start-row, .start-screen .start-row, .start .start-row {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    align-content: start !important;
+  }
+  #startScreen label, .start-screen label, .start label {
+    font-size: 22px !important;
+    font-weight: 900 !important;
+    display: grid !important;
+    gap: 5px !important;
+  }
+  #studentCode {
+    width: 100% !important;
+    height: 58px !important;
+    border: 4px solid #202020 !important;
+    background: #fff !important;
+    font-size: 32px !important;
+    font-weight: 900 !important;
+    text-align: center !important;
+  }
+  #startScreen #gradeLevel, .start-screen #gradeLevel, .start #gradeLevel,
+  #startScreen label:has(#gradeLevel), .start-screen label:has(#gradeLevel), .start label:has(#gradeLevel),
+  #startScreen #startBtn, .start-screen #startBtn, .start #startBtn,
+  #startScreen button[type="submit"], .start-screen button[type="submit"], .start button[type="submit"],
+  #startScreen .hint, .start-screen .hint, .start .hint {
+    display: none !important;
+  }
+  #codeGrid, .code-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(90px, 1fr)) !important;
+    gap: 8px !important;
+    align-content: start !important;
+    overflow: hidden !important;
+  }
+  #startScreen .pre2-entry-number,
+  #startScreen .code-choice,
+  #startScreen .code-btn,
+  #startScreen .car-choice,
+  .start-screen .pre2-entry-number,
+  .start-screen .code-choice,
+  .start-screen .code-btn,
+  .start-screen .car-choice,
+  .start .pre2-entry-number,
+  .start .code-choice,
+  .start .code-btn,
+  .start .car-choice {
+    appearance: none !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    font-size: clamp(25px, 3vw, 36px) !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    color: #111 !important;
+    cursor: pointer !important;
+    display: grid !important;
+    place-items: center !important;
+    text-align: center !important;
+  }
+  #startScreen .pre2-entry-number:hover,
+  #startScreen .pre2-entry-number.selected,
+  #startScreen .code-choice:hover,
+  #startScreen .code-choice.selected,
+  #startScreen .code-btn:hover,
+  #startScreen .code-btn.selected,
+  #startScreen .car-choice:hover,
+  #startScreen .car-choice.selected {
+    color: #0b6b2f !important;
+    text-decoration: underline !important;
+    outline: none !important;
+  }
+  #startScreen .pre2-entry-number img,
+  #startScreen .code-choice img,
+  #startScreen .code-btn img,
+  #startScreen .car-choice img,
+  #startScreen .pre2-entry-number small,
+  #startScreen .code-choice small,
+  #startScreen .code-btn small,
+  #startScreen .car-choice small,
+  #startScreen .pre2-entry-number span,
+  #startScreen .code-choice span,
+  #startScreen .code-btn span,
+  #startScreen .car-choice span {
+    display: none !important;
+  }
+  @media (max-width: 760px) {
+    #startScreen .start-card, .start-screen .start-card, .start .start-card,
+    #startScreen form, .start-screen form, .start form {
+      grid-template-columns: 210px 1fr !important;
+      padding: 8px !important;
+      gap: 8px !important;
+    }
+    #codeGrid, .code-grid {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 5px !important;
+    }
+    #startScreen .pre2-entry-number,
+    #startScreen .code-choice,
+    #startScreen .code-btn,
+    #startScreen .car-choice {
+      min-height: 35px !important;
+      height: 35px !important;
+      font-size: 23px !important;
+    }
+  }
+</style>
+<script>
+(function(){
+  var CODES = ["1847","7128","4561","1472","9350","2684","5093","6217","8034","3905","2749","8156","6420","5308","9712","1086","3497","7862","2059","4618","9270","6831","7504","3129"];
+  var pre2EnteredThisSession = false;
+  function q(sel, root){ return (root || document).querySelector(sel); }
+  function qa(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function startRoot(){ return q("#startScreen") || q(".start-screen") || q(".start"); }
+  function ensureCodeGrid(root){
+    var grid = q("#codeGrid", root) || q(".code-grid", root);
+    if (!grid) {
+      grid = document.createElement("div");
+      grid.id = "codeGrid";
+      grid.className = "code-grid";
+      (q(".start-card", root) || q("form", root) || root).appendChild(grid);
+    }
+    var buttons = qa(".pre2-entry-number,.code-choice,.code-btn,.car-choice,[data-code]", grid);
+    if (buttons.length !== CODES.length) {
+      grid.innerHTML = "";
+      CODES.forEach(function(code){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pre2-entry-number code-choice";
+        b.dataset.code = code;
+        b.textContent = code;
+        grid.appendChild(b);
+      });
+    } else {
+      buttons.forEach(function(b, i){
+        var code = b.dataset.code || (b.textContent || "").match(/\d{4}/)?.[0] || CODES[i];
+        b.dataset.code = code;
+        b.classList.add("pre2-entry-number");
+        b.textContent = code;
+      });
+    }
+    return grid;
+  }
+  function enterProject(code, root, button){
+    pre2EnteredThisSession = true;
+    var input = q("#studentCode") || q("input[readonly]", root) || q("input", root);
+    if (input) {
+      input.value = code;
+      input.dispatchEvent(new Event("input", { bubbles:true }));
+      input.dispatchEvent(new Event("change", { bubbles:true }));
+    }
+    qa(".pre2-entry-number,.code-choice,.code-btn,.car-choice", root).forEach(function(b){ b.classList.remove("selected"); });
+    if (button) button.classList.add("selected");
+    setTimeout(function(){
+      var app = q("#app");
+      if (app && !app.classList.contains("hidden")) return;
+      var startButton = q("#startBtn", root) || q("button[type=submit]", root);
+      var form = q("#startForm", root) || q("form", root);
+      if (startButton) startButton.click();
+      else if (form) form.dispatchEvent(new Event("submit", { bubbles:true, cancelable:true }));
+      setTimeout(function(){
+        var app = q("#app");
+        if (app && app.classList.contains("hidden")) {
+          app.classList.remove("hidden");
+        }
+        root.classList.add("hidden");
+      }, 80);
+    }, 20);
+  }
+  function enforceEntryGate(){
+    var root = startRoot();
+    if (!root) return;
+    var app = q("#app");
+    var input = q("#studentCode") || q("input[readonly]", root) || q("input", root);
+    if (!pre2EnteredThisSession) {
+      if (input) {
+        input.value = "";
+        input.dispatchEvent(new Event("input", { bubbles:true }));
+        input.dispatchEvent(new Event("change", { bubbles:true }));
+      }
+      root.classList.remove("hidden");
+      root.style.display = "grid";
+      if (app) app.classList.add("hidden");
+    }
+  }
+  function wire(){
+    var root = startRoot();
+    if (!root) return;
+    var grid = ensureCodeGrid(root);
+    enforceEntryGate();
+    if (root.dataset.pre2UniformEntryWired === "1") return;
+    root.dataset.pre2UniformEntryWired = "1";
+    root.addEventListener("click", function(e){
+      var button = e.target.closest(".pre2-entry-number,.code-choice,.code-btn,.car-choice,[data-code]");
+      if (!button || !root.contains(button)) return;
+      var code = button.dataset.code || (button.textContent || "").match(/\d{4}/)?.[0];
+      if (!code) return;
+      e.preventDefault();
+      e.stopPropagation();
+      enterProject(code, root, button);
+    }, true);
+    grid.addEventListener("click", function(){ setTimeout(function(){ ensureCodeGrid(root); }, 25); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
+  setTimeout(enforceEntryGate, 120);
+  setTimeout(enforceEntryGate, 500);
+})();
+
+
+function p26SubmitOnly(event){
+  if(!confirm("Are you sure you want to submit your work?")){ event.preventDefault(); return; }
+  try{ if(typeof saveAdmin==="function") saveAdmin(); }catch(e){}
+  try{ if(typeof saveAdminFields==="function") saveAdminFields(); }catch(e){}
+  try{ if(typeof saveAdminInput==="function") saveAdminInput({target: document.getElementById("teacherComments")}); }catch(e){}
+  try{ if(typeof savePageAdmin==="function") savePageAdmin(); }catch(e){}
+  try{ if(typeof saveTime==="function") saveTime(); }catch(e){}
+  try{ if(typeof savePageTime==="function") savePageTime(); }catch(e){}
+  try{ if(typeof state!=="undefined" && state){ state.finishedAt = new Date().toISOString(); } }catch(e){}
+  try{ if(typeof recordInteraction==="function") recordInteraction("submit", { normalPost:true }); }catch(e){}
+  try{ if(typeof fillNetlifyFields==="function") fillNetlifyFields(); }catch(e){}
+  try{ if(typeof fillNetlify==="function") fillNetlify(); }catch(e){}
+  try{ if(typeof syncHiddenFields==="function") syncHiddenFields(); }catch(e){}
+  try{ if(typeof store==="function") store(); }catch(e){}
+  try{ if(typeof saveState==="function") saveState(); }catch(e){}
+}
+
+if(typeof el!=="undefined" && el.netlifyForm){el.netlifyForm.addEventListener("submit", p26SubmitOnly);}
+</script>
+<!-- PRE2_UNIFORM_ENTRY_END -->
+
+
+
+
+<script id="pre2-landing-number-autostart">
+(function(){
+  function getSid(){
+    var params=new URLSearchParams(location.search);
+    return params.get("student_id") || sessionStorage.getItem("pre2StudentId") || localStorage.getItem("pre2StudentId") || "";
+  }
+  function setStudentFields(sid){
+    ["studentCode","studentId","studentIdInput"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){el.value=sid;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}
+    });
+  }
+  function clickMatchingCode(sid){
+    var buttons=Array.from(document.querySelectorAll("#codeGrid button, .code-grid button, .code-choice, .code-btn, .pre2-entry-number, [data-code]"));
+    var match=buttons.find(function(b){return (b.dataset&&b.dataset.code===sid)||(b.textContent||"").indexOf(sid)!==-1;})||buttons[0];
+    if(match){match.click();return true;}
+    return false;
+  }
+  function showApp(){
+    var app=document.getElementById("app")||document.querySelector(".app");
+    var start=document.getElementById("startScreen")||document.querySelector(".start-screen")||document.querySelector(".start");
+    if(app) app.classList.remove("hidden");
+    if(start) start.classList.add("hidden");
+  }
+  function run(tries){
+    var sid=getSid();
+    if(!sid) return;
+    sessionStorage.setItem("pre2StudentId",sid);
+    localStorage.setItem("pre2StudentId",sid);
+    setStudentFields(sid);
+    if(clickMatchingCode(sid)){setTimeout(showApp,80);return;}
+    if(tries<30) setTimeout(function(){run(tries+1);},100);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){run(0);}); else run(0);
+})();
+</script>
+<script id="pre2-finished-marker">
+(function(){
+  var FILE="spacecatpre2.html";
+  function mark(){
+    try{
+      var finished=JSON.parse(localStorage.getItem("pre2Finished")||"{}");
+      finished[FILE]=true;
+      localStorage.setItem("pre2Finished",JSON.stringify(finished));
+      sessionStorage.setItem("p26-pre2-last-submitted-project",FILE);
+    }catch(e){}
+  }
+  document.addEventListener("submit",function(e){
+    if(e.target&&e.target.id==="netlifySubmissionForm") mark();
+  },true);
+})();
+</script>
+</body></html>
+
+
+
+
+

@@ -1,0 +1,1794 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<script id="pre2-fresh-reset-all">
+(function(){
+  var params = new URLSearchParams(location.search);
+  if (params.get("fresh") !== "1") return;
+  var file = (location.pathname.split(/[\\/]/).pop() || "").replace(/\.html?$/i, "").toLowerCase();
+  var aliases = [file, file.replace(/pre2$/i, ""), file.replace(/^cat/, ""), file.replace(/^orderstackcat/, "orderstackcat")].filter(Boolean);
+  try {
+    Object.keys(localStorage).forEach(function(k){
+      var lk = k.toLowerCase();
+      if (aliases.some(function(a){ return a && lk.indexOf(a) >= 0; })) localStorage.removeItem(k);
+    });
+  } catch(e) {}
+  params.delete("fresh");
+  var qs = params.toString();
+  history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+})();
+</script>
+
+
+
+
+<script id="pre2-fresh-start-reset">
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  if (params.get("fresh") !== "1") return;
+  ["p26-catstring-1-50","p26-catstring"].forEach(function(key){ localStorage.removeItem(key); });
+  params.delete("fresh");
+  var next = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+  window.history.replaceState(null, "", next);
+})();
+</script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CatStringPre2</title>
+  <style>
+    :root {
+      --ink: #0b1014;
+      --muted: #4c5d6e;
+      --line: #222;
+      --blue: #254f78;
+      --blue-soft: #e8f4fc;
+      --cream: #fff7c9;
+      --paper: #fff;
+      --green: #16734d;
+      --red: #b33434;
+      --shadow: 0 14px 34px rgba(14, 22, 31, 0.12);
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: linear-gradient(135deg, #f8fbfd, #edf6fb 65%, #fff9db);
+    }
+
+    main {
+      width: min(1220px, calc(100% - 20px));
+      margin: 0 auto;
+      padding: 18px 0 32px;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      min-height: 44px;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    button:hover { background: #eef7fc; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .primary {
+      color: #fff;
+      border-color: var(--blue);
+      background: var(--blue);
+    }
+
+    .primary:hover { background: #1d405f; }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 2px solid var(--blue);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(248, 251, 253, 0.96);
+    }
+
+    .start-card {
+      width: min(520px, 100%);
+      padding: 22px;
+      border: 4px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .start-card h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 500;
+    }
+
+    .start-card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field-grid label, .admin-panel label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .admin-panel {
+      position: sticky;
+      top: 10px;
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border: 4px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: var(--shadow);
+    }
+
+    .admin-panel h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+
+    .status-list {
+      display: grid;
+      gap: 6px;
+      font-size: 0.94rem;
+    }
+
+    .status-list div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #d4e5ef;
+      padding-bottom: 4px;
+    }
+
+    .status-list strong {
+      min-width: 72px;
+      text-align: right;
+      font-weight: 500;
+    }
+
+    .barcode {
+      display: grid;
+      gap: 5px;
+      padding: 8px;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .barcode-bars {
+      height: 34px;
+      background:
+        repeating-linear-gradient(90deg,
+          var(--line) 0 3px,
+          transparent 3px 6px,
+          var(--line) 6px 9px,
+          transparent 9px 14px,
+          var(--line) 14px 16px,
+          transparent 16px 22px);
+    }
+
+    .timer-value {
+      min-width: 64px;
+      font-family: "Segoe UI Mono", Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 7px;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .check-list label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+    }
+
+    .check-list input {
+      width: 18px;
+      min-height: 18px;
+      padding: 0;
+    }
+
+    .admin-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .topbar {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .title-band {
+      border: 5px solid var(--line);
+      background: var(--cream);
+      text-align: center;
+      padding: 14px 10px;
+    }
+
+    .title-band h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+      border: 4px solid var(--line);
+      padding: 12px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .nav label {
+      flex: 1 1 170px;
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+    }
+
+    .page-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 2px solid var(--blue);
+      border-radius: 8px;
+      background: #f6fcff;
+      font-weight: 500;
+    }
+
+    .nav button {
+      flex: 1 1 120px;
+    }
+
+    .activity {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bank, .pads {
+      border: 5px solid var(--line);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .bank {
+      border-bottom-color: #4b80ac;
+      padding: 18px;
+    }
+
+    .bank h2, .pads h2 {
+      margin: 0 0 18px;
+      text-align: center;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 500;
+    }
+
+    .number-bank {
+      min-height: 118px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(92px, 1fr));
+      gap: 14px;
+      align-items: stretch;
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .number-bank.is-over {
+      outline: 4px solid rgba(37, 79, 120, 0.24);
+      background: #eff8fe;
+    }
+
+    .number-tile {
+      min-height: 84px;
+      border: 5px solid var(--line);
+      border-radius: 10px;
+      background: var(--cream);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 500;
+      display: grid;
+      place-items: center;
+      user-select: none;
+      touch-action: none;
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .number-tile:active { transform: scale(0.98); }
+
+    .pads {
+      padding: 18px;
+    }
+
+    .landing-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(92px, 1fr));
+      gap: 14px;
+    }
+
+    .pad {
+      min-height: 150px;
+      border: 4px dashed var(--blue);
+      border-radius: 10px;
+      background: var(--blue-soft);
+      display: grid;
+      grid-template-rows: 1fr;
+      gap: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .pad.is-over {
+      outline: 4px solid rgba(37, 79, 120, 0.22);
+      background: #dff0fa;
+    }
+
+    .pad-content {
+      min-height: 74px;
+      display: grid;
+      place-items: center;
+    }
+
+    .pad-empty {
+      color: #465a70;
+      font-size: clamp(1.2rem, 3vw, 1.7rem);
+      font-weight: 500;
+    }
+
+    .pad .number-tile {
+      width: 100%;
+      min-height: 74px;
+      font-size: clamp(1.8rem, 4vw, 2.7rem);
+    }
+
+    .feedback {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      border: 4px solid var(--line);
+      background: var(--paper);
+      padding: 10px 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .feedback.good { color: var(--green); }
+    .feedback.try { color: var(--red); }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1060px) {
+      .shell { grid-template-columns: 1fr; }
+      .admin-panel { position: static; }
+      .number-bank, .landing-grid { grid-template-columns: repeat(3, minmax(92px, 1fr)); }
+    }
+
+    @media (max-width: 620px) {
+      main {
+        width: min(100% - 12px, 1220px);
+        padding-top: 10px;
+      }
+
+      .title-band { padding: 10px 8px; }
+      .nav > * { flex: 1 1 145px; }
+      .bank, .pads { padding: 10px; }
+      .number-bank, .landing-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .number-tile {
+        min-height: 70px;
+        border-width: 4px;
+      }
+      .pad { min-height: 132px; }
+    }
+  
+  .pre2-code-panel{margin-top:14px;display:grid;grid-template-columns:repeat(6,minmax(82px,1fr));gap:10px;max-width:860px}
+  .pre2-code-choice{min-height:78px;border:4px solid #222;border-radius:18px;background:#fffdf0;box-shadow:0 5px 0 #9fc9e6;font-size:28px;font-weight:900;display:grid;place-items:center;line-height:1.05;cursor:pointer}
+  .pre2-code-choice span{font-size:21px;display:block}
+  .pre2-code-choice:hover,.pre2-code-choice.selected{background:#d7f7d4;border-color:#11823b}
+  @media(max-width:760px){.pre2-code-panel{grid-template-columns:repeat(4,1fr);gap:7px}.pre2-code-choice{min-height:62px;font-size:22px}.pre2-code-choice span{font-size:18px}}</style>
+
+<script id="single-entry-guard">
+(function(){
+  var params=new URLSearchParams(location.search);
+  var sid=params.get("student_id") || sessionStorage.getItem("pre2StudentId") || localStorage.getItem("pre2StudentId") || "";
+  if(!sid){ location.replace("index.html"); return; }
+  document.documentElement.classList.add("single-entry-mode");
+})();
+</script>
+<style id="single-entry-hide">
+.single-entry-mode #startScreen,
+.single-entry-mode .start { display:none !important; }
+</style>
+
+</head>
+<body>
+  <div class="start-screen" id="startScreen">
+    <form class="start-card" id="startForm">
+      <h1>CatStringPre2</h1>
+      <p>P26 student start screen. Enter details to begin or resume saved work.</p>
+      <div class="field-grid">
+        <label>
+          Student ID
+          <input id="studentIdInput" autocomplete="off" required>
+        </label>
+        <label>
+          Grade
+          <input id="gradeInput" autocomplete="off" placeholder="Grade">
+        </label>
+        <button type="submit" class="primary">Start Project</button>
+      </div>
+    </form>
+  </div>
+
+  <main>
+    <div class="shell">
+      <aside class="admin-panel" aria-label="P26 teacher admin and status panel">
+        <h2>P26 Admin / Status</h2>
+        <div class="status-list">
+          <div><span>Student</span><strong id="studentStatus">Not started</strong></div>
+          <div><span>Grade</span><strong id="gradeStatus">-</strong></div>
+          <div><span>Project</span><strong id="projectStatus">CatStringPre2</strong></div>
+          <div><span>Total Timer</span><strong class="timer-value" id="totalTimer">00:00</strong></div>
+          <div><span>Page Timer</span><strong class="timer-value" id="pageTimer">00:00</strong></div>
+          <div><span>Score</span><strong id="scoreStatus">0 / 10</strong></div>
+          <div><span>Attempts</span><strong id="attemptStatus">0</strong></div>
+          <div><span>Help</span><strong id="helpStatus">0</strong></div>
+        </div>
+        <div class="barcode" aria-label="Project barcode CatStringPre2">
+          <div class="barcode-bars"></div>
+          <span>CatStringPre2</span>
+        </div>
+
+        <label>
+          Teacher Support Level
+          <select id="supportLevel">
+            <option value="">None</option>
+            <option>Independent</option>
+            <option>Prompt</option>
+            <option>Guided</option>
+            <option>Modeled</option>
+          </select>
+        </label>
+
+        <label>
+          Assessment Type
+          <select id="assessmentType">
+            <option>Formative</option>
+            <option>Summative</option>
+          </select>
+        </label>
+
+        <div>
+          <span class="subtitle">Quick Teacher Comments</span>
+          <div class="check-list" id="quickComments">
+            <label><input type="checkbox" value="Ordered independently">Ordered independently</label>
+            <label><input type="checkbox" value="Compared hundreds">Compared hundreds</label>
+            <label><input type="checkbox" value="Needed place-value support">Needed place-value support</label>
+            <label><input type="checkbox" value="Corrected after feedback">Corrected after feedback</label>
+          </div>
+        </div>
+
+        <div>
+          <span class="subtitle">Strategy Data</span>
+          <div class="check-list" id="strategyChecks">
+            <label><input type="checkbox" value="Compared hundreds">Compared hundreds</label>
+            <label><input type="checkbox" value="Compared tens">Compared tens</label>
+            <label><input type="checkbox" value="Compared ones">Compared ones</label>
+            <label><input type="checkbox" value="Checked final order">Checked final order</label>
+          </div>
+        </div>
+
+        <label>
+          Teacher Comments
+          <textarea id="teacherComments" placeholder="Teacher notes for this page"></textarea>
+        </label>
+
+        <label>
+          Student Reflection
+          <textarea id="reflectionInput" placeholder="Student reflection"></textarea>
+        </label>
+
+        <div class="admin-actions">
+          <button type="button" id="logHelp">Log Help</button>
+          <button type="button" id="pdfReport">PDF Report</button>
+          <button type="button" id="pdfSnaps">PDF Snaps</button>
+        </div>
+      </aside>
+
+      <section>
+        <div class="topbar">
+          <div class="title-band">
+            <h1 id="storyTitle">Put the 6 numbers in order from least to greatest.</h1>
+          </div>
+          <nav class="nav" aria-label="Page controls">
+            <span class="page-pill" id="pageDisplay">Page 1 of 10</span>
+            <label>
+              Go to Page
+              <select id="pageSelect"></select>
+            </label>
+            <button type="button" id="backPage">Back</button>
+            <button type="button" id="nextPage">Next</button>
+            <button type="button" id="checkPage" class="primary">Check Page</button>
+            <button type="submit" id="submitWork" form="netlifySubmissionForm">Submit</button>
+            <button type="button" id="resetWork">Reset</button>
+          </nav>
+        </div>
+
+        <section class="activity" aria-label="CatStringPre2 ordering activity">
+          <section class="bank" aria-label="Number bank">
+            <h2>Number Bank</h2>
+            <div class="number-bank" id="numberBank"></div>
+          </section>
+
+          <section class="pads" aria-label="Landing pads">
+            <h2>Landing Pads</h2>
+            <div class="landing-grid" id="landingGrid"></div>
+          </section>
+
+          <div class="feedback" id="feedback" aria-live="polite">Drag each number to a landing pad.</div>
+        </section>
+      </section>
+    </div>
+
+    <form id="netlifySubmissionForm" name="p26-catstringpre2-submission" method="POST" data-netlify="true" netlify action="index.html?finished=catstringpre2.html#finished" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" enctype="application/x-www-form-urlencoded">
+      <input type="hidden" name="form-name" value="p26-catstringpre2-submission">
+      <input type="hidden" id="netlifyStudentId" name="student_id">
+      <input type="hidden" id="netlifyGrade" name="grade">
+      <input type="hidden" id="netlifyProtocol" name="protocol">
+      <input type="hidden" id="netlifyProjectId" name="project_id">
+      <input type="hidden" id="netlifySummary" name="summary_json">
+      <input type="hidden" id="netlifyPages" name="pages_json">
+      <input type="hidden" id="netlifyInteractions" name="interactions_json">
+      <input type="hidden" id="netlifyScore" name="score">
+      <input type="hidden" id="netlifyFinishedAt" name="finished_at">
+    </form>
+
+    <p class="sr-only" id="liveStatus" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const PROTOCOL_NAME = "P26";
+    const PROJECT_ID = "CatStringPre2";
+    const DATA_VERSION = "catstringpre2-v1";
+    const STORAGE_KEY = "p26-catstringpre2-v1";
+    const LEGACY_STORAGE_KEY = "p26-catstring";
+    const TEACHER_CODE = "259";
+    const pagesData = [[14, 21, 10, 35, 49, 28]];
+
+    const state = {
+      started: false,
+      studentId: "",
+      grade: "",
+      pageIndex: 0,
+      startedAt: null,
+      finishedAt: null,
+      dataVersion: DATA_VERSION,
+      totalElapsed: 0,
+      lastTick: Date.now(),
+      pages: pagesData.map((numbers, index) => makePage(index, numbers)),
+      interactions: []
+    };
+
+    const el = {
+      startScreen: document.getElementById("startScreen"),
+      startForm: document.getElementById("startForm"),
+      studentIdInput: document.getElementById("studentIdInput"),
+      gradeInput: document.getElementById("gradeInput"),
+      studentStatus: document.getElementById("studentStatus"),
+      gradeStatus: document.getElementById("gradeStatus"),
+      projectStatus: document.getElementById("projectStatus"),
+      totalTimer: document.getElementById("totalTimer"),
+      pageTimer: document.getElementById("pageTimer"),
+      scoreStatus: document.getElementById("scoreStatus"),
+      attemptStatus: document.getElementById("attemptStatus"),
+      helpStatus: document.getElementById("helpStatus"),
+      supportLevel: document.getElementById("supportLevel"),
+      assessmentType: document.getElementById("assessmentType"),
+      quickComments: document.getElementById("quickComments"),
+      strategyChecks: document.getElementById("strategyChecks"),
+      teacherComments: document.getElementById("teacherComments"),
+      reflectionInput: document.getElementById("reflectionInput"),
+      logHelp: document.getElementById("logHelp"),
+      pdfReport: document.getElementById("pdfReport"),
+      pdfSnaps: document.getElementById("pdfSnaps"),
+      storyTitle: document.getElementById("storyTitle"),
+      pageDisplay: document.getElementById("pageDisplay"),
+      pageSelect: document.getElementById("pageSelect"),
+      backPage: document.getElementById("backPage"),
+      nextPage: document.getElementById("nextPage"),
+      checkPage: document.getElementById("checkPage"),
+      submitWork: document.getElementById("submitWork"),
+      resetWork: document.getElementById("resetWork"),
+      numberBank: document.getElementById("numberBank"),
+      landingGrid: document.getElementById("landingGrid"),
+      feedback: document.getElementById("feedback"),
+      liveStatus: document.getElementById("liveStatus"),
+      netlifyStudentId: document.getElementById("netlifyStudentId"),
+      netlifyGrade: document.getElementById("netlifyGrade"),
+      netlifyProtocol: document.getElementById("netlifyProtocol"),
+      netlifyProjectId: document.getElementById("netlifyProjectId"),
+      netlifySummary: document.getElementById("netlifySummary"),
+      netlifyPages: document.getElementById("netlifyPages"),
+      netlifyInteractions: document.getElementById("netlifyInteractions"),
+      netlifyScore: document.getElementById("netlifyScore"),
+      netlifyFinishedAt: document.getElementById("netlifyFinishedAt"),
+      netlifyForm: document.querySelector('form[data-netlify="true"]')
+    };
+
+    function makePage(index, numbers) {
+      return {
+        pageNumber: index + 1,
+        numbers,
+        correctAnswer: [...numbers].sort((a, b) => a - b),
+        bank: [...numbers],
+        pads: Array(6).fill(null),
+        answerHistory: [],
+        correctAnswerRecorded: [...numbers].sort((a, b) => a - b),
+        isCorrect: false,
+        score: 0,
+        attempts: 0,
+        firstAttemptTime: null,
+        timeToCorrect: null,
+        timeAfterCorrect: 0,
+        timeBetweenAttempts: [],
+        lastAttemptTime: null,
+        pageTime: 0,
+        teacherSupportLevel: "",
+        teacherHelpCount: 0,
+        teacherHelpHistory: [],
+        assessmentType: "Formative",
+        teacherComments: "",
+        quickComments: [],
+        strategies: [],
+        reflection: "",
+        wordBankClicks: [],
+        storyTextClicks: [],
+        pageInteractions: []
+      };
+    }
+
+    function currentPage() {
+      return state.pages[state.pageIndex];
+    }
+
+    function formatTime(seconds) {
+      const safe = Math.max(0, Math.round(seconds || 0));
+      const minutes = Math.floor(safe / 60);
+      const rest = safe % 60;
+      return `${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
+    }
+
+    function checkedValues(container) {
+      return [...container.querySelectorAll("input:checked")].map((input) => input.value);
+    }
+
+    function setCheckedValues(container, values) {
+      const selected = new Set(values || []);
+      container.querySelectorAll("input").forEach((input) => {
+        input.checked = selected.has(input.value);
+      });
+    }
+
+    function saveAdminFields() {
+      const page = currentPage();
+      page.teacherSupportLevel = el.supportLevel.value;
+      page.assessmentType = el.assessmentType.value;
+      page.teacherComments = el.teacherComments.value;
+      page.reflection = el.reflectionInput.value;
+      page.quickComments = checkedValues(el.quickComments);
+      page.strategies = checkedValues(el.strategyChecks);
+    }
+
+    function recordInteraction(type, detail = {}) {
+      const page = currentPage();
+      const event = {
+        at: new Date().toISOString(),
+        totalSeconds: Math.round(state.totalElapsed),
+        pageNumber: page.pageNumber,
+        type,
+        detail
+      };
+      state.interactions.push(event);
+      page.pageInteractions.push(event);
+      if (type === "word-bank-click") page.wordBankClicks.push(event);
+      if (type === "story-text-click") page.storyTextClicks.push(event);
+      saveState();
+    }
+
+    function saveState() {
+      syncHiddenFields();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        ...state,
+        dataVersion: DATA_VERSION,
+        lastTick: Date.now()
+      }));
+    }
+
+    function loadState() {
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+      try {
+        const data = JSON.parse(saved);
+        if (data.dataVersion !== DATA_VERSION) {
+          localStorage.removeItem(STORAGE_KEY);
+          return;
+        }
+        const savedMatchesCurrentNumbers = (data.pages || []).every((page, index) =>
+          JSON.stringify(page.numbers || []) === JSON.stringify(pagesData[index])
+        );
+        if (!savedMatchesCurrentNumbers) {
+          localStorage.removeItem(STORAGE_KEY);
+          return;
+        }
+        Object.assign(state, data);
+        const savedPagesAreInRange = (data.pages || []).every((page) =>
+          [...(page.numbers || []), ...(page.bank || []), ...(page.pads || []).filter((value) => value !== null)]
+            .every((value) => Number(value) >= 1 && Number(value) <= 50)
+        );
+        if (!savedPagesAreInRange) {
+          localStorage.removeItem(STORAGE_KEY);
+          state.pages = pagesData.map((numbers, index) => makePage(index, numbers));
+          return;
+        }
+        state.pages = pagesData.map((numbers, index) => {
+          const freshPage = makePage(index, numbers);
+          if (!savedPagesAreInRange || !data.pages || !data.pages[index]) return freshPage;
+          return {
+            ...freshPage,
+            ...data.pages[index],
+            numbers: freshPage.numbers,
+            correctAnswer: freshPage.correctAnswer,
+            correctAnswerRecorded: freshPage.correctAnswerRecorded
+          };
+        });
+        state.lastTick = Date.now();
+        el.studentIdInput.value = state.studentId || "";
+        el.gradeInput.value = state.grade || "";
+      } catch (error) {
+        console.warn("Saved CatStringPre2 work could not be loaded.", error);
+      }
+    }
+
+    function makeTile(value, source, index) {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "number-tile";
+      tile.textContent = value;
+      tile.draggable = false;
+      tile.dataset.value = value;
+      tile.dataset.source = source;
+      tile.dataset.index = index;
+      tile.setAttribute("aria-label", `Number ${value}`);
+      tile.addEventListener("click", () => {
+        recordInteraction(source === "bank" ? "word-bank-click" : "click", { value, source, index });
+      });
+      tile.addEventListener("dragstart", (event) => {
+        event.dataTransfer.setData("text/plain", JSON.stringify({ value, source, index }));
+        recordInteraction("drag-start", { value, source, index });
+      });
+      tile.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "mouse") return;
+        startPointerDrag(event, { value, source, index });
+      });
+      tile.addEventListener("mousedown", (event) => startMouseDrag(event, { value, source, index }));
+      return tile;
+    }
+
+    let pointerDrag = null;
+
+    function startPointerDrag(event, data) {
+      if (event.button !== undefined && event.button !== 0) return;
+      event.preventDefault();
+      const tile = event.currentTarget;
+      const rect = tile.getBoundingClientRect();
+      const ghost = tile.cloneNode(true);
+      ghost.classList.add("drag-ghost");
+      ghost.style.position = "fixed";
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.height = `${rect.height}px`;
+      ghost.style.zIndex = "9999";
+      ghost.style.pointerEvents = "none";
+      ghost.style.opacity = "0.88";
+      document.body.appendChild(ghost);
+      pointerDrag = {
+        data,
+        ghost,
+        startX: event.clientX,
+        startY: event.clientY,
+        offsetX: event.clientX - rect.left,
+        offsetY: event.clientY - rect.top,
+        moved: false
+      };
+      tile.setPointerCapture?.(event.pointerId);
+      window.addEventListener("pointermove", movePointerDrag);
+      window.addEventListener("pointerup", endPointerDrag, { once: true });
+      recordInteraction("drag-start", { ...data, mode: "pointer" });
+    }
+
+    function startMouseDrag(event, data) {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      const tile = event.currentTarget;
+      const rect = tile.getBoundingClientRect();
+      const ghost = tile.cloneNode(true);
+      ghost.classList.add("drag-ghost");
+      ghost.style.position = "fixed";
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.height = `${rect.height}px`;
+      ghost.style.zIndex = "9999";
+      ghost.style.pointerEvents = "none";
+      ghost.style.opacity = "0.88";
+      document.body.appendChild(ghost);
+      pointerDrag = {
+        data,
+        ghost,
+        startX: event.clientX,
+        startY: event.clientY,
+        offsetX: event.clientX - rect.left,
+        offsetY: event.clientY - rect.top,
+        moved: false
+      };
+      window.addEventListener("mousemove", movePointerDrag);
+      window.addEventListener("mouseup", endPointerDrag, { once: true });
+      recordInteraction("drag-start", { ...data, mode: "mouse" });
+    }
+
+    function movePointerDrag(event) {
+      if (!pointerDrag) return;
+      const dx = Math.abs(event.clientX - pointerDrag.startX);
+      const dy = Math.abs(event.clientY - pointerDrag.startY);
+      if (dx + dy > 6) pointerDrag.moved = true;
+      if (pointerDrag.moved) event.preventDefault();
+      pointerDrag.ghost.style.left = `${event.clientX - pointerDrag.offsetX}px`;
+      pointerDrag.ghost.style.top = `${event.clientY - pointerDrag.offsetY}px`;
+    }
+
+    function endPointerDrag(event) {
+      if (!pointerDrag) return;
+      window.removeEventListener("pointermove", movePointerDrag);
+      window.removeEventListener("mousemove", movePointerDrag);
+      const { data, ghost, moved } = pointerDrag;
+      ghost.remove();
+      pointerDrag = null;
+      if (!moved) return;
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      const pad = target?.closest?.(".pad");
+      if (pad) {
+        moveToPad(data, Number(pad.dataset.index));
+        return;
+      }
+      if (target?.closest?.("#numberBank")) {
+        moveBackToBank(data);
+      }
+    }
+
+    function renderBank() {
+      const page = currentPage();
+      el.numberBank.innerHTML = "";
+      page.bank.forEach((value, index) => {
+        el.numberBank.appendChild(makeTile(value, "bank", index));
+      });
+      if (page.bank.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "subtitle";
+        empty.textContent = "Drag a placed number back here to remove it.";
+        el.numberBank.appendChild(empty);
+      }
+    }
+
+    function renderPads() {
+      const page = currentPage();
+      el.landingGrid.innerHTML = "";
+      page.pads.forEach((value, index) => {
+        const pad = document.createElement("div");
+        pad.className = "pad";
+        pad.dataset.index = index;
+        pad.innerHTML = `<div class="pad-content"></div>`;
+        const content = pad.querySelector(".pad-content");
+        if (value === null) {
+          const label = document.createElement("div");
+          label.className = "pad-empty";
+          label.textContent = "Drop";
+          content.appendChild(label);
+        } else {
+          content.appendChild(makeTile(value, "pad", index));
+        }
+        addPadEvents(pad);
+        el.landingGrid.appendChild(pad);
+      });
+    }
+
+    function addPadEvents(pad) {
+      pad.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        pad.classList.add("is-over");
+      });
+      pad.addEventListener("dragleave", () => pad.classList.remove("is-over"));
+      pad.addEventListener("drop", (event) => {
+        event.preventDefault();
+        pad.classList.remove("is-over");
+        const data = parseDrag(event);
+        if (!data) return;
+        moveToPad(data, Number(pad.dataset.index));
+      });
+    }
+
+    function addBankDropEvents() {
+      el.numberBank.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        el.numberBank.classList.add("is-over");
+      });
+      el.numberBank.addEventListener("dragleave", () => el.numberBank.classList.remove("is-over"));
+      el.numberBank.addEventListener("drop", (event) => {
+        event.preventDefault();
+        el.numberBank.classList.remove("is-over");
+        const data = parseDrag(event);
+        if (!data || data.source !== "pad") return;
+        moveBackToBank(data);
+      });
+    }
+
+    function moveBackToBank(data) {
+      if (!data || data.source !== "pad") return;
+      const page = currentPage();
+      const value = page.pads[data.index];
+      if (value !== null) {
+        page.pads[data.index] = null;
+        page.bank.push(value);
+        page.isCorrect = false;
+        page.score = 0;
+        recordInteraction("drop-back-to-bank", { value, fromPad: data.index + 1 });
+        renderActivity();
+        updateFeedback("Number returned to the bank.");
+      }
+    }
+
+    function parseDrag(event) {
+      try {
+        return JSON.parse(event.dataTransfer.getData("text/plain"));
+      } catch {
+        return null;
+      }
+    }
+
+    function moveToPad(data, targetIndex) {
+      const page = currentPage();
+      let value = Number(data.value);
+      if (data.source === "bank") {
+        page.bank.splice(data.index, 1);
+      } else if (data.source === "pad") {
+        const previous = page.pads[data.index];
+        page.pads[data.index] = null;
+        value = previous;
+      }
+
+      const displaced = page.pads[targetIndex];
+      page.pads[targetIndex] = value;
+      if (displaced !== null) page.bank.push(displaced);
+      page.isCorrect = false;
+      page.score = 0;
+      page.answerHistory.push({ at: new Date().toISOString(), pads: [...page.pads], action: "changed" });
+      recordInteraction("drop", { value, from: data.source, fromIndex: data.index, toPad: targetIndex + 1, displaced });
+      renderActivity();
+      updateFeedback("Keep placing the numbers from least to greatest.");
+    }
+
+    function renderActivity() {
+      renderBank();
+      renderPads();
+      updateStatus();
+      saveState();
+    }
+
+    function buildPageSelect() {
+      el.pageSelect.innerHTML = "";
+      pagesData.forEach((numbers, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent = `Page ${index + 1}`;
+        el.pageSelect.appendChild(option);
+      });
+    }
+
+    function setAdminFields(page) {
+      el.supportLevel.value = page.teacherSupportLevel || "";
+      el.assessmentType.value = page.assessmentType || "Formative";
+      el.teacherComments.value = page.teacherComments || "";
+      el.reflectionInput.value = page.reflection || "";
+      setCheckedValues(el.quickComments, page.quickComments);
+      setCheckedValues(el.strategyChecks, page.strategies);
+    }
+
+    function renderPage() {
+      const page = currentPage();
+      el.pageDisplay.textContent = `Page ${page.pageNumber} of ${pagesData.length}`;
+      el.pageSelect.value = state.pageIndex;
+      el.backPage.disabled = state.pageIndex === 0;
+      el.nextPage.disabled = state.pageIndex === pagesData.length - 1;
+      setAdminFields(page);
+      renderActivity();
+      updateFeedback(page.isCorrect ? "Correct. The numbers are in order." : "Drag each number to a landing pad.");
+    }
+
+    function enterPage(index) {
+      saveAdminFields();
+      state.pageIndex = Math.max(0, Math.min(pagesData.length - 1, Number(index)));
+      renderPage();
+      recordInteraction("page-navigation", { pageNumber: currentPage().pageNumber });
+    }
+
+    function checkPage() {
+      const page = currentPage();
+      const now = Date.now();
+      page.attempts += 1;
+      if (page.firstAttemptTime === null) page.firstAttemptTime = Math.round(page.pageTime);
+      if (page.lastAttemptTime) page.timeBetweenAttempts.push(Math.round((now - page.lastAttemptTime) / 1000));
+      page.lastAttemptTime = now;
+      const complete = page.pads.every((value) => value !== null);
+      const correct = complete && page.pads.every((value, index) => value === page.correctAnswer[index]);
+      page.answerHistory.push({ at: new Date().toISOString(), pads: [...page.pads], complete, correct });
+      page.isCorrect = correct;
+      page.score = correct ? 1 : 0;
+      if (correct && page.timeToCorrect === null) page.timeToCorrect = Math.round(page.pageTime);
+      if (correct) {
+        updateFeedback("Correct. The numbers are in order.", "good");
+      } else if (!complete) {
+        updateFeedback("Fill all 6 landing pads before checking.", "try");
+      } else {
+        updateFeedback("Not yet. Try ordering from the smallest number to the largest.", "try");
+      }
+      recordInteraction("check-page", { complete, correct, pads: [...page.pads], attempts: page.attempts });
+      updateStatus();
+      saveState();
+    }
+
+    function updateFeedback(message, kind = "") {
+      el.feedback.className = `feedback ${kind}`.trim();
+      el.feedback.textContent = message;
+      el.liveStatus.textContent = message;
+    }
+
+    function updateStatus() {
+      saveAdminFields();
+      const page = currentPage();
+      const score = state.pages.reduce((total, item) => total + item.score, 0);
+      el.studentStatus.textContent = state.studentId || "Not started";
+      el.gradeStatus.textContent = state.grade || "-";
+      el.projectStatus.textContent = PROJECT_ID;
+      el.totalTimer.textContent = formatTime(state.totalElapsed);
+      el.pageTimer.textContent = formatTime(page.pageTime);
+      el.scoreStatus.textContent = `${score} / ${pagesData.length}`;
+      el.attemptStatus.textContent = page.attempts;
+      el.helpStatus.textContent = page.teacherHelpCount;
+      syncHiddenFields();
+    }
+
+    function summaryData() {
+      return {
+        protocol: PROTOCOL_NAME,
+        projectId: PROJECT_ID,
+        studentId: state.studentId,
+        grade: state.grade,
+        startedAt: state.startedAt ? new Date(state.startedAt).toISOString() : "",
+        finishedAt: state.finishedAt || "",
+        totalTime: Math.round(state.totalElapsed),
+        score: state.pages.reduce((total, page) => total + page.score, 0),
+        pageCount: pagesData.length
+      };
+    }
+
+    function syncHiddenFields() {
+      const summary = summaryData();
+      el.netlifyStudentId.value = state.studentId;
+      el.netlifyGrade.value = state.grade;
+      el.netlifyProtocol.value = PROTOCOL_NAME;
+      el.netlifyProjectId.value = PROJECT_ID;
+      el.netlifySummary.value = JSON.stringify(summary);
+      el.netlifyPages.value = JSON.stringify(state.pages);
+      el.netlifyInteractions.value = JSON.stringify(state.interactions);
+      el.netlifyScore.value = summary.score;
+      el.netlifyFinishedAt.value = state.finishedAt || "";
+    }
+
+    function submitNetlifyForm() {
+      syncHiddenFields();
+      el.netlifyForm.submit();
+      setTimeout(() => {
+        window.location.href = "thanks.html";
+      }, 900);
+    }
+
+    function submitWork(event) {
+      saveAdminFields();
+      const score = state.pages.reduce((total, page) => total + page.score, 0);
+      if (score < pagesData.length) {
+        const code = prompt("Teacher override required to submit unfinished work. Enter code:");
+        if (code !== TEACHER_CODE) {
+          event.preventDefault();
+          recordInteraction("submit-blocked", { score });
+          alert("Submit cancelled. Teacher override code was not accepted.");
+          return;
+        }
+      }
+      state.finishedAt = new Date().toISOString();
+      recordInteraction("submit", { score, complete: score === pagesData.length });
+      saveState();
+      updateFeedback("Submitted. Report data is ready.", "good");
+    }
+
+    function resetWork() {
+      if (!confirm("Reset all CatStringPre2 work for this student?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      state.pageIndex = 0;
+      state.startedAt = Date.now();
+      state.finishedAt = null;
+      state.totalElapsed = 0;
+      state.lastTick = Date.now();
+      state.pages = pagesData.map((numbers, index) => makePage(index, numbers));
+      state.interactions = [];
+      renderPage();
+      recordInteraction("reset-all");
+    }
+
+    function reportHtml(snapsOnly = false) {
+      saveAdminFields();
+      const rows = state.pages.map((page) => `
+        <tr>
+          <td>${page.pageNumber}</td>
+          <td>${page.numbers.join(", ")}</td>
+          <td>${page.pads.map((value) => value === null ? "" : value).join(", ")}</td>
+          <td>${page.correctAnswer.join(", ")}</td>
+          <td>${page.score}</td>
+          <td>${page.attempts}</td>
+          <td>${page.teacherHelpCount}</td>
+          <td>${formatTime(page.pageTime)}</td><td>${formatTime((state.totalSeconds !== undefined ? state.totalSeconds : state.totalElapsed) || 0)}</td>
+          <td>${page.teacherSupportLevel || ""}</td>
+          <td>${page.assessmentType || ""}</td>
+        </tr>
+      `).join("");
+      const details = state.pages.map((page) => `
+        <section>
+          <h2>Page ${page.pageNumber}</h2>
+          <p><strong>Numbers:</strong> ${page.numbers.join(", ")}</p>
+          <p><strong>Student order:</strong> ${page.pads.map((value) => value === null ? "[blank]" : value).join(", ")}</p>
+          <p><strong>Correct order:</strong> ${page.correctAnswer.join(", ")}</p>
+          <p><strong>First attempt:</strong> ${page.firstAttemptTime === null ? "" : formatTime(page.firstAttemptTime)} | <strong>Time to correct:</strong> ${page.timeToCorrect === null ? "" : formatTime(page.timeToCorrect)} | <strong>Time after correct:</strong> ${formatTime(page.timeAfterCorrect)}</p>
+          <p><strong>Between attempts:</strong> ${page.timeBetweenAttempts.map(formatTime).join(", ")}</p>
+          <p><strong>Strategies:</strong> ${page.strategies.join(", ")}</p>
+          <p><strong>Quick comments:</strong> ${page.quickComments.join(", ")}</p>
+          <p><strong>Teacher comments:</strong> ${page.teacherComments || ""}</p>
+          <p><strong>Reflection:</strong> ${page.reflection || ""}</p>
+        </section>
+      `).join("");
+      return `
+        <!doctype html>
+        <html>
+        <head>
+
+
+
+<title>${PROTOCOL_NAME} ${PROJECT_ID} Report</title>
+          <style>
+            body{font-family:Arial,sans-serif;margin:24px;color:#111}
+            h1,h2{font-weight:500}
+            table{border-collapse:collapse;width:100%;margin:14px 0 24px}
+            th,td{border:1px solid #777;padding:6px;text-align:left}
+            section{break-inside:avoid;border-top:2px solid #333;padding-top:10px;margin-top:18px}
+            @media print{button{display:none}}</style>
+        </head>
+        <body>
+          <button onclick="window.print()">Print / Save PDF</button>
+          <h1>${PROTOCOL_NAME} ${PROJECT_ID} ${snapsOnly ? "PDF Snaps" : "Student Report"}</h1>
+          <p><strong>Student:</strong> ${state.studentId} | <strong>Grade:</strong> ${state.grade}</p>
+          <p><strong>Score:</strong> ${summaryData().score} / ${pagesData.length} | <strong>Total time:</strong> ${formatTime(state.totalElapsed)}</p>
+          <table>
+            <thead><tr><th>Page</th><th>Numbers</th><th>Student Order</th><th>Correct Order</th><th>Score</th><th>Attempts</th><th>Help</th><th>Page Time</th><th>Project Time</th><th>Support</th><th>Type</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          ${details}
+          <h2>Interaction Log</h2>
+          <pre>${JSON.stringify(state.interactions, null, 2)}</pre>
+        
+
+
+</body>
+        </html>
+      `;
+    }
+
+    function openReport(snapsOnly = false) {
+      const win = window.open("", "_blank");
+      if (!win) {
+        alert("Please allow pop-ups to create the PDF report.");
+        return;
+      }
+      win.document.open();
+      win.document.write(reportHtml(snapsOnly));
+      win.document.close();
+      win.focus();
+    }
+
+    function requestSnaps() {
+      const code = prompt("Teacher override code required for PDF Snaps:");
+      if (code === TEACHER_CODE) {
+        recordInteraction("pdf-snaps", { approved: true });
+        openReport(true);
+      } else {
+        recordInteraction("pdf-snaps", { approved: false });
+        alert("Incorrect override code.");
+      }
+    }
+
+    function requestPdfReport() {
+      const code = prompt("Teacher code required to view PDF Report:");
+      if (code === TEACHER_CODE) {
+        recordInteraction("pdf-report", { approved: true });
+        openReport(false);
+      } else {
+        recordInteraction("pdf-report", { approved: false });
+        alert("Incorrect teacher code.");
+      }
+    }
+
+    function tick() {
+      if (!state.started) return;
+      const now = Date.now();
+      const delta = Math.max(0, (now - state.lastTick) / 1000);
+      state.totalElapsed += delta;
+      currentPage().pageTime += delta;
+      if (currentPage().isCorrect) currentPage().timeAfterCorrect += delta;
+      state.lastTick = now;
+      updateStatus();
+      saveState();
+    }
+
+    el.startForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      state.studentId = el.studentIdInput.value.trim();
+      state.grade = el.gradeInput.value.trim();
+      state.started = true;
+      state.startedAt = state.startedAt || Date.now();
+      state.lastTick = Date.now();
+      el.startScreen.style.display = "none";
+      renderPage();
+      recordInteraction("start", { studentId: state.studentId, grade: state.grade });
+      saveState();
+    });
+
+    el.backPage.addEventListener("click", () => enterPage(state.pageIndex - 1));
+    el.nextPage.addEventListener("click", () => enterPage(state.pageIndex + 1));
+    el.pageSelect.addEventListener("change", () => enterPage(el.pageSelect.value));
+    el.checkPage.addEventListener("click", checkPage);
+
+function p26SubmitOnly(event){
+  if(!confirm("Are you sure you want to submit your work?")){ event.preventDefault(); return; }
+  try{ if(typeof saveAdmin==="function") saveAdmin(); }catch(e){}
+  try{ if(typeof saveAdminFields==="function") saveAdminFields(); }catch(e){}
+  try{ if(typeof saveAdminInput==="function") saveAdminInput({target: document.getElementById("teacherComments")}); }catch(e){}
+  try{ if(typeof savePageAdmin==="function") savePageAdmin(); }catch(e){}
+  try{ if(typeof saveTime==="function") saveTime(); }catch(e){}
+  try{ if(typeof savePageTime==="function") savePageTime(); }catch(e){}
+  try{ if(typeof state!=="undefined" && state){ state.finishedAt = new Date().toISOString(); } }catch(e){}
+  try{ if(typeof recordInteraction==="function") recordInteraction("submit", { normalPost:true }); }catch(e){}
+  try{ if(typeof fillNetlifyFields==="function") fillNetlifyFields(); }catch(e){}
+  try{ if(typeof fillNetlify==="function") fillNetlify(); }catch(e){}
+  try{ if(typeof syncHiddenFields==="function") syncHiddenFields(); }catch(e){}
+  try{ if(typeof store==="function") store(); }catch(e){}
+  try{ if(typeof saveState==="function") saveState(); }catch(e){}
+}
+
+el.netlifyForm.addEventListener("submit", p26SubmitOnly);
+    el.resetWork.addEventListener("click", resetWork);
+    el.pdfReport.addEventListener("click", requestPdfReport);
+    el.pdfSnaps.addEventListener("click", requestSnaps);
+    el.logHelp.addEventListener("click", () => {
+      const page = currentPage();
+      page.teacherHelpCount += 1;
+      page.teacherHelpHistory.push({ at: new Date().toISOString(), supportLevel: el.supportLevel.value, note: el.teacherComments.value });
+      recordInteraction("teacher-help", { count: page.teacherHelpCount, supportLevel: el.supportLevel.value });
+      updateStatus();
+      saveState();
+    });
+
+    [el.supportLevel, el.assessmentType, el.teacherComments, el.reflectionInput].forEach((input) => {
+      input.addEventListener("change", () => {
+        saveAdminFields();
+        recordInteraction("changed-value", { field: input.id, value: input.value });
+      });
+    });
+
+    [el.quickComments, el.strategyChecks].forEach((container) => {
+      container.addEventListener("change", (event) => {
+        saveAdminFields();
+        recordInteraction("changed-value", { field: container.id, value: event.target.value, checked: event.target.checked });
+      });
+    });
+
+    el.storyTitle.addEventListener("click", () => {
+      recordInteraction("story-text-click", { text: el.storyTitle.textContent });
+    });
+
+    loadState();
+    buildPageSelect();
+    addBankDropEvents();
+    
+    renderPage();
+    setInterval(tick, 1000);
+  </script>
+<script>
+(function(){
+  if (document.querySelector(".pre2-code-panel")) return;
+  const codes = [
+    ["1847","ðŸ±"],["7128","ðŸŽˆ"],["4561","ðŸŒ¼"],["1472","ðŸš©"],
+    ["6259","â­"],["9034","ðŸŽ"],["2865","ðŸš²"],["5391","ðŸŒ™"],
+    ["8206","ðŸ§©"],["3715","âš½"],["6942","ðŸ€"],["2580","ðŸš€"],
+    ["4319","ðŸŽ¨"],["7604","ðŸŒ»"],["9152","ðŸŽµ"],["3086","ðŸ’Ž"],
+    ["5720","ðŸª"],["8461","ðŸšŒ"],["1095","ðŸŒˆ"],["6308","ðŸ›´"],
+    ["2917","ðŸ€"],["5043","ðŸª"],["8672","ðŸŽ¯"],["3496","ðŸ“˜"]
+  ];
+  const start = document.querySelector("#startScreen") || document.querySelector(".start-screen") || document.querySelector(".start");
+  if (!start) return;
+  const host = start.querySelector("form") || start.querySelector(".start-card") || start;
+  const panel = document.createElement("div");
+  panel.className = "pre2-code-panel";
+  panel.setAttribute("aria-label","Student code buttons");
+  codes.forEach(([code,emoji]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pre2-code-choice";
+    button.innerHTML = code + "<span>" + emoji + "</span>";
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".pre2-code-choice").forEach(b => b.classList.remove("selected"));
+      button.classList.add("selected");
+      const input = document.querySelector("#studentCode") || document.querySelector("input[type=text]");
+      if (input) {
+        input.value = code;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      const grade = document.querySelector("#gradeLevel");
+      if (grade && !grade.value) {
+        grade.value = grade.options[1]?.value || grade.options[0]?.value || "";
+        grade.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      const form = document.querySelector("#startForm") || start.querySelector("form");
+      if (form) {
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      } else {
+        const startButton = [...start.querySelectorAll("button")].find(b => /start|enter|begin/i.test(b.textContent));
+        if (startButton) startButton.click();
+      }
+    });
+    panel.appendChild(button);
+  });
+  host.appendChild(panel);
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- PRE2_UNIFORM_ENTRY_START -->
+<style>
+  #startScreen, .start-screen, .start {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+    min-height: 100vh !important;
+    height: 100vh !important;
+    padding: 10px !important;
+    overflow: hidden !important;
+    display: grid !important;
+    place-items: center !important;
+    background: #eef8ff !important;
+  }
+  #startScreen.hidden, .start-screen.hidden, .start.hidden {
+    display: none !important;
+  }
+  #startScreen .start-card, .start-screen .start-card, .start .start-card,
+  #startScreen form, .start-screen form, .start form {
+    width: min(1080px, 98vw) !important;
+    max-height: 96vh !important;
+    overflow: hidden !important;
+    border: 4px solid #202020 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 8px 8px 0 #a9d8ef !important;
+    padding: 12px !important;
+    display: grid !important;
+    grid-template-columns: 260px 1fr !important;
+    grid-template-rows: auto 1fr !important;
+    gap: 10px 14px !important;
+    align-items: start !important;
+  }
+  #startScreen .title, #startScreen .start-title,
+  .start-screen .title, .start-screen .start-title,
+  .start .title, .start .start-title {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 0 0 8px 0 !important;
+    border-bottom: 4px solid #202020 !important;
+  }
+  #startScreen .title img, #startScreen .start-title img,
+  .start-screen .title img, .start-screen .start-title img,
+  .start .title img, .start .start-title img {
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    object-fit: contain !important;
+  }
+  #startScreen h1, .start-screen h1, .start h1 {
+    font-size: clamp(32px, 5vw, 50px) !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    color: #202020 !important;
+  }
+  #startScreen .entry-left, .start-screen .entry-left, .start .entry-left,
+  #startScreen .start-row, .start-screen .start-row, .start .start-row {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    align-content: start !important;
+  }
+  #startScreen label, .start-screen label, .start label {
+    font-size: 22px !important;
+    font-weight: 900 !important;
+    display: grid !important;
+    gap: 5px !important;
+  }
+  #studentCode {
+    width: 100% !important;
+    height: 58px !important;
+    border: 4px solid #202020 !important;
+    background: #fff !important;
+    font-size: 32px !important;
+    font-weight: 900 !important;
+    text-align: center !important;
+  }
+  #startScreen #gradeLevel, .start-screen #gradeLevel, .start #gradeLevel,
+  #startScreen label:has(#gradeLevel), .start-screen label:has(#gradeLevel), .start label:has(#gradeLevel),
+  #startScreen #startBtn, .start-screen #startBtn, .start #startBtn,
+  #startScreen button[type="submit"], .start-screen button[type="submit"], .start button[type="submit"],
+  #startScreen .hint, .start-screen .hint, .start .hint {
+    display: none !important;
+  }
+  #codeGrid, .code-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(90px, 1fr)) !important;
+    gap: 8px !important;
+    align-content: start !important;
+    overflow: hidden !important;
+  }
+  #startScreen .pre2-entry-number,
+  #startScreen .code-choice,
+  #startScreen .code-btn,
+  #startScreen .car-choice,
+  .start-screen .pre2-entry-number,
+  .start-screen .code-choice,
+  .start-screen .code-btn,
+  .start-screen .car-choice,
+  .start .pre2-entry-number,
+  .start .code-choice,
+  .start .code-btn,
+  .start .car-choice {
+    appearance: none !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    font-size: clamp(25px, 3vw, 36px) !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    color: #111 !important;
+    cursor: pointer !important;
+    display: grid !important;
+    place-items: center !important;
+    text-align: center !important;
+  }
+  #startScreen .pre2-entry-number:hover,
+  #startScreen .pre2-entry-number.selected,
+  #startScreen .code-choice:hover,
+  #startScreen .code-choice.selected,
+  #startScreen .code-btn:hover,
+  #startScreen .code-btn.selected,
+  #startScreen .car-choice:hover,
+  #startScreen .car-choice.selected {
+    color: #0b6b2f !important;
+    text-decoration: underline !important;
+    outline: none !important;
+  }
+  #startScreen .pre2-entry-number img,
+  #startScreen .code-choice img,
+  #startScreen .code-btn img,
+  #startScreen .car-choice img,
+  #startScreen .pre2-entry-number small,
+  #startScreen .code-choice small,
+  #startScreen .code-btn small,
+  #startScreen .car-choice small,
+  #startScreen .pre2-entry-number span,
+  #startScreen .code-choice span,
+  #startScreen .code-btn span,
+  #startScreen .car-choice span {
+    display: none !important;
+  }
+  @media (max-width: 760px) {
+    #startScreen .start-card, .start-screen .start-card, .start .start-card,
+    #startScreen form, .start-screen form, .start form {
+      grid-template-columns: 210px 1fr !important;
+      padding: 8px !important;
+      gap: 8px !important;
+    }
+    #codeGrid, .code-grid {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 5px !important;
+    }
+    #startScreen .pre2-entry-number,
+    #startScreen .code-choice,
+    #startScreen .code-btn,
+    #startScreen .car-choice {
+      min-height: 35px !important;
+      height: 35px !important;
+      font-size: 23px !important;
+    }
+  }
+</style>
+<script>
+(function(){
+  var CODES = ["1847","7128","4561","1472","9350","2684","5093","6217","8034","3905","2749","8156","6420","5308","9712","1086","3497","7862","2059","4618","9270","6831","7504","3129"];
+  var pre2EnteredThisSession = false;
+  function q(sel, root){ return (root || document).querySelector(sel); }
+  function qa(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function startRoot(){ return q("#startScreen") || q(".start-screen") || q(".start"); }
+  function ensureCodeGrid(root){
+    var grid = q("#codeGrid", root) || q(".code-grid", root);
+    if (!grid) {
+      grid = document.createElement("div");
+      grid.id = "codeGrid";
+      grid.className = "code-grid";
+      (q(".start-card", root) || q("form", root) || root).appendChild(grid);
+    }
+    var buttons = qa(".pre2-entry-number,.code-choice,.code-btn,.car-choice,[data-code]", grid);
+    if (buttons.length !== CODES.length) {
+      grid.innerHTML = "";
+      CODES.forEach(function(code){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pre2-entry-number code-choice";
+        b.dataset.code = code;
+        b.textContent = code;
+        grid.appendChild(b);
+      });
+    } else {
+      buttons.forEach(function(b, i){
+        var code = b.dataset.code || (b.textContent || "").match(/\d{4}/)?.[0] || CODES[i];
+        b.dataset.code = code;
+        b.classList.add("pre2-entry-number");
+        b.textContent = code;
+      });
+    }
+    return grid;
+  }
+  function enterProject(code, root, button){
+    pre2EnteredThisSession = true;
+    var input = q("#studentCode") || q("input[readonly]", root) || q("input", root);
+    if (input) {
+      input.value = code;
+      input.dispatchEvent(new Event("input", { bubbles:true }));
+      input.dispatchEvent(new Event("change", { bubbles:true }));
+    }
+    qa(".pre2-entry-number,.code-choice,.code-btn,.car-choice", root).forEach(function(b){ b.classList.remove("selected"); });
+    if (button) button.classList.add("selected");
+    setTimeout(function(){
+      var app = q("#app");
+      if (app && !app.classList.contains("hidden")) return;
+      var startButton = q("#startBtn", root) || q("button[type=submit]", root);
+      var form = q("#startForm", root) || q("form", root);
+      if (startButton) startButton.click();
+      else if (form) form.dispatchEvent(new Event("submit", { bubbles:true, cancelable:true }));
+      setTimeout(function(){
+        var app = q("#app");
+        if (app && app.classList.contains("hidden")) {
+          app.classList.remove("hidden");
+        }
+        root.classList.add("hidden");
+      }, 80);
+    }, 20);
+  }
+  function enforceEntryGate(){
+    var root = startRoot();
+    if (!root) return;
+    var app = q("#app");
+    var input = q("#studentCode") || q("input[readonly]", root) || q("input", root);
+    if (!pre2EnteredThisSession) {
+      if (input) {
+        input.value = "";
+        input.dispatchEvent(new Event("input", { bubbles:true }));
+        input.dispatchEvent(new Event("change", { bubbles:true }));
+      }
+      root.classList.remove("hidden");
+      root.style.display = "grid";
+      if (app) app.classList.add("hidden");
+    }
+  }
+  function wire(){
+    var root = startRoot();
+    if (!root) return;
+    var grid = ensureCodeGrid(root);
+    enforceEntryGate();
+    if (root.dataset.pre2UniformEntryWired === "1") return;
+    root.dataset.pre2UniformEntryWired = "1";
+    root.addEventListener("click", function(e){
+      var button = e.target.closest(".pre2-entry-number,.code-choice,.code-btn,.car-choice,[data-code]");
+      if (!button || !root.contains(button)) return;
+      var code = button.dataset.code || (button.textContent || "").match(/\d{4}/)?.[0];
+      if (!code) return;
+      e.preventDefault();
+      e.stopPropagation();
+      enterProject(code, root, button);
+    }, true);
+    grid.addEventListener("click", function(){ setTimeout(function(){ ensureCodeGrid(root); }, 25); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
+  setTimeout(enforceEntryGate, 120);
+  setTimeout(enforceEntryGate, 500);
+})();
+</script>
+<!-- PRE2_UNIFORM_ENTRY_END -->
+
+
+
+
+<script id="pre2-landing-number-autostart">
+(function(){
+  function getSid(){
+    var params=new URLSearchParams(location.search);
+    return params.get("student_id") || sessionStorage.getItem("pre2StudentId") || localStorage.getItem("pre2StudentId") || "";
+  }
+  function setStudentFields(sid){
+    ["studentCode","studentId","studentIdInput"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){el.value=sid;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}
+    });
+  }
+  function clickMatchingCode(sid){
+    var buttons=Array.from(document.querySelectorAll("#codeGrid button, .code-grid button, .code-choice, .code-btn, .pre2-entry-number, [data-code]"));
+    var match=buttons.find(function(b){return (b.dataset&&b.dataset.code===sid)||(b.textContent||"").indexOf(sid)!==-1;})||buttons[0];
+    if(match){match.click();return true;}
+    return false;
+  }
+  function showApp(){
+    var app=document.getElementById("app")||document.querySelector(".app");
+    var start=document.getElementById("startScreen")||document.querySelector(".start-screen")||document.querySelector(".start");
+    if(app) app.classList.remove("hidden");
+    if(start) start.classList.add("hidden");
+  }
+  function run(tries){
+    var sid=getSid();
+    if(!sid) return;
+    sessionStorage.setItem("pre2StudentId",sid);
+    localStorage.setItem("pre2StudentId",sid);
+    setStudentFields(sid);
+    if(clickMatchingCode(sid)){setTimeout(showApp,80);return;}
+    if(tries<30) setTimeout(function(){run(tries+1);},100);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){run(0);}); else run(0);
+})();
+</script>
+<script id="pre2-finished-marker">
+(function(){
+  var FILE="catstringpre2.html";
+  function mark(){
+    try{
+      var finished=JSON.parse(localStorage.getItem("pre2Finished")||"{}");
+      finished[FILE]=true;
+      localStorage.setItem("pre2Finished",JSON.stringify(finished));
+      sessionStorage.setItem("p26-pre2-last-submitted-project",FILE);
+    }catch(e){}
+  }
+  document.addEventListener("submit",function(e){
+    if(e.target&&e.target.id==="netlifySubmissionForm") mark();
+  },true);
+})();
+</script>
+</body></html>
+
+
+
+
+

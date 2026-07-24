@@ -1,0 +1,1055 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<script id="pre2-fresh-reset-all">
+(function(){
+  var params = new URLSearchParams(location.search);
+  if (params.get("fresh") !== "1") return;
+  var file = (location.pathname.split(/[\\/]/).pop() || "").replace(/\.html?$/i, "").toLowerCase();
+  var aliases = [file, file.replace(/pre2$/i, ""), file.replace(/^cat/, ""), file.replace(/^orderstackcat/, "orderstackcat")].filter(Boolean);
+  try {
+    Object.keys(localStorage).forEach(function(k){
+      var lk = k.toLowerCase();
+      if (aliases.some(function(a){ return a && lk.indexOf(a) >= 0; })) localStorage.removeItem(k);
+    });
+  } catch(e) {}
+  params.delete("fresh");
+  var qs = params.toString();
+  history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+})();
+</script>
+
+
+
+
+<script id="pre2-fresh-start-reset">
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  if (params.get("fresh") !== "1") return;
+  ["p26-catmaze-v1"].forEach(function(key){ localStorage.removeItem(key); });
+  params.delete("fresh");
+  var next = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+  window.history.replaceState(null, "", next);
+})();
+</script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CatMazePre2</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Century Gothic", "Trebuchet MS", Arial, sans-serif; background: #f4fbff; color: #050505; }
+    button, input, select, textarea { font: inherit; }
+    .hidden { display: none !important; }
+    .start { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(180deg, #eaf8ff, #fff4c2); }
+    .start-card { width: min(520px, 100%); border: 4px solid #222; background: #fff; padding: 22px; box-shadow: 8px 8px 0 #9fd0f0; }
+    .start-card h1 { margin: 0 0 10px; font-size: clamp(34px, 7vw, 56px); }
+    .start-card label, .admin label { display: grid; gap: 5px; font-weight: 800; }
+    .start-card input, .start-card select, .admin input, .admin select, .admin textarea {
+      width: 100%; border: 3px solid #222; background: #fff; padding: 10px; min-height: 44px; font-weight: 700;
+    }
+    .start-card button, .topbar button, .admin button, .clear-btn {
+      border: 3px solid #222; background: #e5f4ff; min-height: 44px; padding: 8px 14px; font-weight: 900; cursor: pointer;
+    }
+    .start-card button { width: 100%; background: #c8f7c8; margin-top: 12px; }
+    .app { display: none; min-height: 100vh; }
+    .app.ready { display: block; }
+    .topbar { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 8px; border-bottom: 4px solid #222; background: #fff; }
+    .prompt {
+      width: 100%; border: 3px solid #222; border-radius: 10px; padding: 10px 14px; font-size: clamp(18px, 2.3vw, 26px);
+      font-weight: 900; line-height: 1.25; box-shadow: 3px 3px 0 #b7e3ff;
+    }
+    .page-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .page-controls select { border: 3px solid #222; background: #fff; padding: 8px; min-height: 44px; min-width: 120px; }
+    .timer { font-variant-numeric: tabular-nums; min-width: 86px; display: inline-block; text-align: center; border: 2px solid #222; padding: 7px 10px; background: #fff7c9; font-weight: 900; }
+    .shell { display: grid; grid-template-columns: 290px 1fr; gap: 10px; padding: 10px; align-items: start; }
+    .admin, .work-card, .side-card { border: 4px solid #222; background: #fff; box-shadow: 5px 5px 0 #a5d2f3; }
+    .admin { padding: 12px; display: grid; gap: 10px; position: sticky; top: 8px; }
+    .admin h2 { margin: 0; font-size: 22px; }
+    .status-grid { display: grid; gap: 6px; font-size: 14px; }
+    .status-grid div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #c8d8e8; padding-bottom: 4px; }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .check { display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #8aa7c4; background: #f8fcff; padding: 8px; font-weight: 800; }
+    .main-grid { display: grid; grid-template-columns: 1fr 270px; gap: 10px; align-items: start; }
+    .work-card { padding: 10px; background: #dfeafa; }
+    .bank {
+      border: 4px solid #222; background: #fff7c9; min-height: 116px; padding: 10px; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 12px; margin-bottom: 10px;
+    }
+    .bank-title { font-size: 22px; font-weight: 900; margin-right: 4px; }
+    .remove-zone { border: 3px dashed #555; background: #fff; padding: 14px; min-width: 260px; font-weight: 900; text-align: center; }
+    .remove-zone.hot, .drop.hot { background: #e8fff0; outline: 4px solid #53b86f; }
+    .clear-btn { margin-left: auto; background: #fff; border-radius: 9px; }
+    .ten-block, .one-block {
+      border: 2px solid #111; background: #fff; cursor: grab; touch-action: none; user-select: none;
+      display: inline-grid; place-items: center; font-weight: 900; color: #000;
+    }
+    .ten-block {
+      width: 28px; height: 86px; grid-template-rows: repeat(10, 1fr);
+      background: #fff; box-shadow: 1px 1px 0 #777;
+    }
+    .ten-block span { width: 100%; border-bottom: 1px solid #777; }
+    .ten-block span:last-child { border-bottom: 0; }
+    .one-block { width: 30px; height: 30px; background: #fff; box-shadow: 3px -3px 0 #f4f4f4, 5px -5px 0 #111; transform: skewY(-10deg); }
+    .placed.ten-block { background: #80db74; }
+    .placed.one-block { background: #f4f9ff; }
+    .maze {
+      display: grid; grid-template-columns: minmax(230px, 1fr) minmax(130px, 160px) minmax(230px, 1fr); border: 4px solid #222; background: #d7e3f4;
+    }
+    .label-row { display: contents; }
+    .label-cell { background: #c7ad75; color: #fff; text-align: center; font-weight: 900; padding: 8px; border-bottom: 2px solid #fff; }
+    .digit-cell {
+      display: flex; align-items: center; justify-content: center; gap: 20px; white-space: nowrap; font-size: clamp(44px, 6vw, 64px); font-weight: 900; border-left: 2px solid #fff; border-right: 2px solid #fff;
+      min-height: 140px; background: #d7e3f4;
+    }
+    .drop {
+      min-height: 122px; margin: 16px 10px; border: 3px dashed #1f4c78; background: #f8fbff; padding: 8px;
+      display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; position: relative; cursor: pointer;
+    }
+    .drop::before { content: "Drop blocks here"; position: absolute; inset: 0; display: grid; place-items: center; color: #294d70; font-weight: 900; pointer-events: none; }
+    .drop:not(:empty)::before { display: none; }
+    .answer-row { display: grid; grid-template-columns: 1fr 1fr; border: 4px solid #222; border-top: 0; background: #d7e3f4; }
+    .answer-box { display: grid; place-items: center; gap: 6px; padding: 12px; border-right: 2px solid #fff; font-weight: 900; }
+    .answer-box select { width: 86px; height: 64px; border: 3px solid #222; background: #fff; font-size: 32px; font-weight: 900; text-align: center; }
+    .side-card { padding: 12px; display: grid; gap: 10px; }
+    .side-card h2 { margin: 0; text-align: center; font-size: 18px; }
+    .summary { border: 3px solid #222; background: #fff7c9; padding: 10px; text-align: center; font-weight: 900; font-size: 20px; }
+    .feedback { border: 3px solid #222; background: #fff; padding: 8px; font-weight: 900; text-align: center; min-height: 42px; }
+    @media (max-width: 1100px) {
+      .shell, .main-grid { grid-template-columns: 1fr; }
+      .admin { position: static; }
+    }
+    @media (max-width: 760px) {
+      .maze { grid-template-columns: 1fr; }
+      .label-cell, .digit-cell { border: 0; }
+      .digit-cell { min-height: 72px; }
+      .drop { min-height: 96px; }
+      .answer-row { grid-template-columns: 1fr; }
+      .page-controls button, .page-controls select { flex: 1 1 130px; }
+      .ten-block { width: 24px; height: 74px; }
+      .one-block { width: 26px; height: 26px; }
+    }
+  
+  .pre2-code-panel{margin-top:14px;display:grid;grid-template-columns:repeat(6,minmax(82px,1fr));gap:10px;max-width:860px}
+  .pre2-code-choice{min-height:78px;border:4px solid #222;border-radius:18px;background:#fffdf0;box-shadow:0 5px 0 #9fc9e6;font-size:28px;font-weight:900;display:grid;place-items:center;line-height:1.05;cursor:pointer}
+  .pre2-code-choice span{font-size:21px;display:block}
+  .pre2-code-choice:hover,.pre2-code-choice.selected{background:#d7f7d4;border-color:#11823b}
+  @media(max-width:760px){.pre2-code-panel{grid-template-columns:repeat(4,1fr);gap:7px}.pre2-code-choice{min-height:62px;font-size:22px}.pre2-code-choice span{font-size:18px}}</style>
+
+<script id="single-entry-guard">
+(function(){
+  var params=new URLSearchParams(location.search);
+  var sid=params.get("student_id") || sessionStorage.getItem("pre2StudentId") || localStorage.getItem("pre2StudentId") || "";
+  if(!sid){ location.replace("index.html"); return; }
+  document.documentElement.classList.add("single-entry-mode");
+})();
+</script>
+<style id="single-entry-hide">
+.single-entry-mode #startScreen,
+.single-entry-mode .start { display:none !important; }
+</style>
+
+</head>
+<body>
+  <section id="startScreen" class="start">
+    <form id="startForm" class="start-card">
+      <h1>CatMazePre2</h1>
+      <p>Enter student information to begin.</p>
+      <label>Student Code <input id="studentCode" autocomplete="off"></label>
+      <label>Grade Level
+        <select id="gradeLevel">
+          <option value="">Choose</option><option>1</option><option>2</option><option>3</option>
+        </select>
+      </label>
+      <button type="submit">Start</button>
+    </form>
+  </section>
+
+  <main id="app" class="app">
+    <header class="topbar">
+
+
+<div class="prompt" id="promptText">Build the numbers with tens and ones blocks. Then choose the tens and ones in the sum.</div>
+      <div class="page-controls">
+        <strong id="pageLabel">Page 1 of 20</strong>
+        <select id="pageSelect" aria-label="Go to page"></select>
+        <span class="timer">Total <span id="totalTimer">00:00</span></span>
+        <span class="timer">Page <span id="pageTimer">00:00</span></span>
+        <button type="button" id="backBtn">Back</button>
+        <button type="button" id="nextBtn">Next</button>
+        <button type="button" id="checkPage">Check Page</button>
+        <button type="submit" id="submitWork" form="netlifySubmissionForm">Submit</button>
+        <button type="button" id="resetBtn">Reset</button>
+        <button type="button" id="pdpReport">PDP Report</button>
+        <button type="button" id="pdfSnaps">PDF Snaps</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="admin">
+        <h2>Admin</h2>
+        <div class="status-grid">
+          <div><span>Student</span><strong id="studentStatus">--</strong></div>
+          <div><span>Grade</span><strong id="gradeStatus">--</strong></div>
+          <div><span>Project</span><strong>CatMazePre2</strong></div>
+          <div><span>Barcode</span><strong>P26-CATMAZEPRE2</strong></div>
+          <div><span>Attempts</span><strong id="attemptStatus">0</strong></div>
+        </div>
+        <label>Teacher Support
+          <select id="teacherSupport"><option>Independent</option><option>Small Prompt</option><option>Moderate Help</option><option>Full Support</option></select>
+        </label>
+        <label>Assessment Type
+          <select id="assessmentType"><option>Formative</option><option>Summative</option></select>
+        </label>
+        <button type="button" id="logHelp">Log Help</button>
+        <strong>Quick Comments</strong>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-quick="Careful"> Careful</label>
+          <label class="check"><input type="checkbox" data-quick="Prompt"> Prompt</label>
+          <label class="check"><input type="checkbox" data-quick="Explain"> Explain</label>
+          <label class="check"><input type="checkbox" data-quick="Retry"> Retry</label>
+        </div>
+        <strong>Strategy Data</strong>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-strategy="Tens first"> Tens first</label>
+          <label class="check"><input type="checkbox" data-strategy="Ones first"> Ones first</label>
+          <label class="check"><input type="checkbox" data-strategy="Built both addends"> Built both</label>
+          <label class="check"><input type="checkbox" data-strategy="Regrouped mentally"> Regrouped</label>
+        </div>
+        <label>Teacher Comments <input id="teacherComments" type="password" placeholder="Hidden teacher note"></label>
+        <label>Student Reflection <textarea id="studentReflection" placeholder="Student reflection"></textarea></label>
+      </aside>
+
+      <section class="main-grid">
+        <div class="work-card">
+          <div class="bank">
+            <span class="bank-title">Endless bank</span>
+            <button type="button" class="ten-block" id="bankTen" draggable="true" aria-label="Ten block"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></button>
+            <button type="button" class="one-block" id="bankOne" draggable="true" aria-label="One block"></button>
+            <div class="remove-zone" id="removeZone">Drag blocks back here to remove</div>
+            <button type="button" class="clear-btn" id="clearBlocks">Clear blocks</button>
+          </div>
+
+          <div class="maze">
+            <div class="label-cell">Tens</div><div class="label-cell"></div><div class="label-cell">Ones</div>
+            <div class="drop" id="aTens" data-pad="aTens" role="button" aria-label="Fill first number tens pad"></div><div class="digit-cell" id="aTensDigit">1</div><div class="drop" id="aOnes" data-pad="aOnes" role="button" aria-label="Fill first number ones pad"></div>
+            <div class="label-cell">Tens</div><div class="label-cell"></div><div class="label-cell">Ones</div>
+            <div class="drop" id="bTens" data-pad="bTens" role="button" aria-label="Fill second number tens pad"></div><div class="digit-cell" id="bTensDigit">4</div><div class="drop" id="bOnes" data-pad="bOnes" role="button" aria-label="Fill second number ones pad"></div>
+          </div>
+          <div class="answer-row">
+            <label class="answer-box">Tens in the sum <select id="answerTens"></select></label>
+            <label class="answer-box">Ones in the sum <select id="answerOnes"></select></label>
+          </div>
+        </div>
+
+        <aside class="side-card">
+          <h2 id="sideHelp">Build each digit beside its place value.</h2>
+          <div class="summary" id="placedSummary">0 tens and 0 ones placed.</div>
+          <div class="feedback" id="feedback">Drag or click blocks from the bank.</div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <form id="netlifySubmissionForm" name="p26-catmazepre2-submission" method="POST" data-netlify="true" netlify action="index.html?finished=catmazepre2.html#finished" class="hidden" enctype="application/x-www-form-urlencoded">
+    <input type="hidden" name="form-name" value="p26-catmazepre2-submission">
+    <input type="hidden" id="netlifyStudentId" name="student_id">
+    <input type="hidden" id="netlifyGrade" name="grade">
+    <input type="hidden" id="netlifyProject" name="project" value="CatMazePre2">
+    <input type="hidden" id="netlifySummary" name="summary_json">
+    <input type="hidden" id="netlifyPages" name="pages_json">
+    <input type="hidden" id="netlifyInteractions" name="interactions_json">
+  </form>
+
+  <script>
+    const PROJECT_ID = "CatMazePre2";
+    const STORAGE_KEY = "p26-catmazepre2-v1";
+    const TEACHER_CODE = "259";
+    const problems = [[13,4]];
+    const startedAt = Date.now();
+    let pageIndex = 0;
+    let totalTimerId = null;
+    let dragData = null;
+    let state = loadState() || freshState();
+
+    const el = {
+      startScreen: document.getElementById("startScreen"), startForm: document.getElementById("startForm"),
+      studentCode: document.getElementById("studentCode"), gradeLevel: document.getElementById("gradeLevel"), app: document.getElementById("app"),
+      promptText: document.getElementById("promptText"), pageLabel: document.getElementById("pageLabel"), pageSelect: document.getElementById("pageSelect"),
+      totalTimer: document.getElementById("totalTimer"), pageTimer: document.getElementById("pageTimer"), backBtn: document.getElementById("backBtn"),
+      nextBtn: document.getElementById("nextBtn"), checkPage: document.getElementById("checkPage"), resetBtn: document.getElementById("resetBtn"),
+      pdpReport: document.getElementById("pdpReport"), pdfSnaps: document.getElementById("pdfSnaps"), studentStatus: document.getElementById("studentStatus"),
+      gradeStatus: document.getElementById("gradeStatus"), attemptStatus: document.getElementById("attemptStatus"), teacherSupport: document.getElementById("teacherSupport"),
+      assessmentType: document.getElementById("assessmentType"), logHelp: document.getElementById("logHelp"), teacherComments: document.getElementById("teacherComments"),
+      studentReflection: document.getElementById("studentReflection"), bank: document.querySelector(".bank"), bankTen: document.getElementById("bankTen"), bankOne: document.getElementById("bankOne"),
+      removeZone: document.getElementById("removeZone"), clearBlocks: document.getElementById("clearBlocks"),
+      aTens: document.getElementById("aTens"), aOnes: document.getElementById("aOnes"), bTens: document.getElementById("bTens"), bOnes: document.getElementById("bOnes"),
+      aTensDigit: document.getElementById("aTensDigit"), bTensDigit: document.getElementById("bTensDigit"), answerTens: document.getElementById("answerTens"),
+      answerOnes: document.getElementById("answerOnes"), sideHelp: document.getElementById("sideHelp"), placedSummary: document.getElementById("placedSummary"),
+      feedback: document.getElementById("feedback"), netlifyForm: document.getElementById("netlifySubmissionForm"), netlifyStudentId: document.getElementById("netlifyStudentId"),
+      netlifyGrade: document.getElementById("netlifyGrade"), netlifySummary: document.getElementById("netlifySummary"), netlifyPages: document.getElementById("netlifyPages"),
+      netlifyInteractions: document.getElementById("netlifyInteractions")
+    };
+    const pads = ["aTens","aOnes","bTens","bOnes"];
+
+    function freshState() {
+      return { studentId: "", grade: "", totalSeconds: 0, finishedAt: "", interactions: [], pages: problems.map(([a,b], index) => ({
+        page: index + 1, a, b, sum: a + b, pads: { aTens: [], aOnes: [], bTens: [], bOnes: [] }, answerTens: "", answerOnes: "",
+        attempts: 0, firstAttemptTime: null, timeToCorrect: null, timeAfterCorrect: 0, timeBetweenAttempts: [], lastAttemptAt: null,
+        pageSeconds: 0, pageStartedAt: Date.now(), teacherSupport: "Independent", helpCount: 0, helpHistory: [], assessmentType: "Formative",
+        teacherComments: "", quickComments: [], strategyData: [], reflection: "", answerRecord: "", correctAnswer: "", isCorrect: false, pageScore: null
+      })) };
+    }
+    function loadState() { try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; } catch (error) { return null; } }
+    function store() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function currentPage() {
+      const page = state.pages[pageIndex];
+      if (!page.pads) page.pads = { aTens: [], aOnes: [], bTens: [], bOnes: [] };
+      pads.forEach(pad => { if (!page.pads[pad]) page.pads[pad] = []; });
+      return page;
+    }
+    function pad(num) { return String(num).padStart(2, "0"); }
+    function formatTime(seconds) { return `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`; }
+    function updateTimers() {
+      state.totalSeconds = Math.floor((Date.now() - startedAt) / 1000);
+      const page = currentPage();
+      el.totalTimer.textContent = formatTime(state.totalSeconds);
+      el.pageTimer.textContent = formatTime(page.pageSeconds + Math.floor((Date.now() - page.pageStartedAt) / 1000));
+    }
+    function saveCurrentPageTime() {
+      const page = currentPage();
+      const now = Date.now();
+      page.pageSeconds += Math.floor((now - page.pageStartedAt) / 1000);
+      if (page.isCorrect) page.timeAfterCorrect += Math.floor((now - (page.correctMarkedAt || now)) / 1000);
+      page.pageStartedAt = now;
+    }
+    function recordInteraction(type, details = {}) {
+      state.interactions.push({ type, project: PROJECT_ID, page: pageIndex + 1, at: new Date().toISOString(), totalSeconds: state.totalSeconds, pageSeconds: currentPage().pageSeconds + Math.floor((Date.now() - currentPage().pageStartedAt) / 1000), details });
+    }
+    function digitData(page) {
+      return { aTens: Math.floor(page.a / 10), aOnes: page.a % 10, bTens: Math.floor(page.b / 10), bOnes: page.b % 10, sumTens: Math.floor(page.sum / 10), sumOnes: page.sum % 10 };
+    }
+    function makeOptions(select, includeBlank = true) {
+      select.innerHTML = includeBlank ? "<option value=''>?</option>" : "";
+      for (let i = 0; i <= 9; i++) {
+        const option = document.createElement("option");
+        option.value = String(i);
+        option.textContent = String(i);
+        select.appendChild(option);
+      }
+    }
+    function renderPageOptions() {
+      el.pageSelect.innerHTML = "";
+      state.pages.forEach((page, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = `Page ${index + 1}`;
+        el.pageSelect.appendChild(option);
+      });
+    }
+    function blockNode(kind, id) {
+      const node = document.createElement("button");
+      node.type = "button";
+      node.className = `${kind === "ten" ? "ten-block" : "one-block"} placed`;
+      node.draggable = true;
+      node.dataset.blockId = id;
+      node.dataset.kind = kind;
+      node.setAttribute("aria-label", `${kind} block`);
+      if (kind === "ten") for (let i = 0; i < 10; i++) node.appendChild(document.createElement("span"));
+      node.addEventListener("dragstart", event => {
+        event.stopPropagation();
+        const padId = node.closest(".drop").dataset.pad;
+        dragData = { source: "pad", pad: padId, id, kind };
+        event.dataTransfer.setData("text/plain", JSON.stringify(dragData));
+      });
+      node.addEventListener("click", event => {
+        event.stopPropagation();
+        removeBlock(id);
+      });
+      return node;
+    }
+    function renderBlocks() {
+      const page = currentPage();
+      pads.forEach(padId => {
+        const padEl = el[padId];
+        padEl.innerHTML = "";
+        page.pads[padId].forEach(block => padEl.appendChild(blockNode(block.kind, block.id)));
+      });
+    }
+    function setAdminValues(page) {
+      el.teacherSupport.value = page.teacherSupport;
+      el.assessmentType.value = page.assessmentType;
+      el.teacherComments.value = page.teacherComments;
+      el.studentReflection.value = page.reflection;
+      document.querySelectorAll("[data-quick]").forEach(box => box.checked = page.quickComments.includes(box.dataset.quick));
+      document.querySelectorAll("[data-strategy]").forEach(box => box.checked = page.strategyData.includes(box.dataset.strategy));
+    }
+    function counts(page) {
+      const tens = page.pads.aTens.length + page.pads.bTens.length;
+      const ones = page.pads.aOnes.length + page.pads.bOnes.length;
+      return { tens, ones };
+    }
+    function makeAnswerRecord(page) {
+      const c = counts(page);
+      return `built ${page.a}: ${page.pads.aTens.length} tens ${page.pads.aOnes.length} ones; built ${page.b}: ${page.pads.bTens.length} tens ${page.pads.bOnes.length} ones; answer ${page.answerTens || "?"} tens ${page.answerOnes || "?"} ones; placed ${c.tens} tens ${c.ones} ones`;
+    }
+    function render() {
+      const page = currentPage();
+      const digits = digitData(page);
+      el.promptText.textContent = `Build ${page.a} and ${page.b} with tens and ones blocks. Then choose the tens and ones in the sum.`;
+      el.pageLabel.textContent = `Page ${pageIndex + 1} of ${state.pages.length}`;
+      el.pageSelect.value = String(pageIndex);
+      el.studentStatus.textContent = state.studentId || "--";
+      el.gradeStatus.textContent = state.grade || "--";
+      el.attemptStatus.textContent = String(page.attempts);
+      el.aTensDigit.textContent = `${digits.aTens} ${digits.aOnes}`;
+      el.bTensDigit.textContent = `${digits.bTens} ${digits.bOnes}`;
+      el.aOnes.dataset.digit = String(digits.aOnes);
+      el.bOnes.dataset.digit = String(digits.bOnes);
+      el.answerTens.value = page.answerTens;
+      el.answerOnes.value = page.answerOnes;
+      el.sideHelp.textContent = `For ${page.a}, use ${digits.aTens} tens and ${digits.aOnes} ones. For ${page.b}, use ${digits.bTens} tens and ${digits.bOnes} ones.`;
+      const c = counts(page);
+      el.placedSummary.textContent = `${c.tens} tens and ${c.ones} ones placed.`;
+      el.feedback.textContent = page.isCorrect ? "This page is complete." : "Drag blocks from the bank, or click a landing pad to fill it.";
+      setAdminValues(page);
+      renderBlocks();
+      updateTimers();
+    }
+    function addBlock(kind, padId) {
+      const page = currentPage();
+      page.pads[padId].push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, kind });
+      page.isCorrect = false;
+      page.answerRecord = makeAnswerRecord(page);
+      recordInteraction("drop", { kind, pad: padId, answer: page.answerRecord });
+      render(); store();
+    }
+    function fillPadWithCorrectSet(padId) {
+      const page = currentPage();
+      const d = digitData(page);
+      const needed = d[padId];
+      const kind = padId.includes("Tens") ? "ten" : "one";
+      page.pads[padId] = [];
+      for (let i = 0; i < needed; i++) {
+        page.pads[padId].push({ id: `${Date.now()}-${padId}-${i}-${Math.random().toString(16).slice(2)}`, kind });
+      }
+      page.isCorrect = false;
+      page.answerRecord = makeAnswerRecord(page);
+      recordInteraction("pad-click-fill", { pad: padId, kind, count: needed, answer: page.answerRecord });
+      render();
+      store();
+    }
+    function handlePadActivation(event) {
+      const padEl = event.target.closest ? event.target.closest(".drop") : null;
+      if (!padEl) return;
+      if (event.target.closest(".placed")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const padId = padEl.dataset.pad;
+      const kind = padId.includes("Tens") ? "ten" : "one";
+      addBlock(kind, padId);
+      recordInteraction("pad-click-add", { pad: padId, kind });
+    }
+    function removeBlock(id) {
+      const page = currentPage();
+      for (const padId of pads) {
+        const before = page.pads[padId].length;
+        page.pads[padId] = page.pads[padId].filter(block => block.id !== id);
+        if (page.pads[padId].length !== before) {
+          page.isCorrect = false;
+          page.answerRecord = makeAnswerRecord(page);
+          recordInteraction("drop-back-to-bank", { id, pad: padId });
+          render(); store(); return;
+        }
+      }
+    }
+    function nextNeededPad(kind) {
+      const page = currentPage();
+      const d = digitData(page);
+      const order = kind === "ten" ? [["aTens", d.aTens], ["bTens", d.bTens]] : [["aOnes", d.aOnes], ["bOnes", d.bOnes]];
+      const found = order.find(([padId, needed]) => page.pads[padId].length < needed);
+      return found ? found[0] : order[0][0];
+    }
+    function clearBlocks() {
+      const page = currentPage();
+      page.pads = { aTens: [], aOnes: [], bTens: [], bOnes: [] };
+      page.answerTens = ""; page.answerOnes = ""; page.isCorrect = false; page.answerRecord = "";
+      recordInteraction("click", { target: "clear-blocks" });
+      render(); store();
+    }
+    function checkPage() {
+      const page = currentPage();
+      const d = digitData(page);
+      const now = Date.now();
+      page.attempts += 1;
+      if (!page.firstAttemptTime) page.firstAttemptTime = new Date().toISOString();
+      if (page.lastAttemptAt) page.timeBetweenAttempts.push(Math.floor((now - page.lastAttemptAt) / 1000));
+      page.lastAttemptAt = now;
+      page.answerRecord = makeAnswerRecord(page);
+      page.correctAnswer = `${d.sumTens} tens and ${d.sumOnes} ones`;
+      const built = page.pads.aTens.length === d.aTens && page.pads.aOnes.length === d.aOnes && page.pads.bTens.length === d.bTens && page.pads.bOnes.length === d.bOnes;
+      const selected = Number(page.answerTens) === d.sumTens && Number(page.answerOnes) === d.sumOnes;
+      const correct = built && selected;
+      page.isCorrect = correct;
+      page.pageScore = correct ? 1 : 0;
+      if (correct && !page.timeToCorrect) {
+        page.timeToCorrect = page.pageSeconds + Math.floor((now - page.pageStartedAt) / 1000);
+        page.correctMarkedAt = now;
+      }
+      el.feedback.textContent = correct ? "This page is complete." : "Check the blocks and the sum dropdowns.";
+      recordInteraction("check-page", { correct, built, selected, answer: page.answerRecord, correctAnswer: page.correctAnswer });
+      render(); store();
+    }
+    function goToPage(index) {
+      saveCurrentPageTime();
+      pageIndex = Math.max(0, Math.min(state.pages.length - 1, index));
+      currentPage().pageStartedAt = Date.now();
+      recordInteraction("page-navigation", { page: pageIndex + 1 });
+      render(); store();
+    }
+    function saveAdminInput(event) {
+      const page = currentPage();
+      const target = event.target;
+      if (target === el.teacherSupport) page.teacherSupport = target.value;
+      if (target === el.assessmentType) page.assessmentType = target.value;
+      if (target === el.teacherComments) page.teacherComments = target.value;
+      if (target === el.studentReflection) page.reflection = target.value;
+      if (target === el.answerTens) page.answerTens = target.value;
+      if (target === el.answerOnes) page.answerOnes = target.value;
+      if (target.matches("[data-quick]")) page.quickComments = Array.from(document.querySelectorAll("[data-quick]:checked")).map(box => box.dataset.quick);
+      if (target.matches("[data-strategy]")) page.strategyData = Array.from(document.querySelectorAll("[data-strategy]:checked")).map(box => box.dataset.strategy);
+      if (target === el.answerTens || target === el.answerOnes) {
+        page.isCorrect = false;
+        page.answerRecord = makeAnswerRecord(page);
+        recordInteraction("selection", { id: target.id, value: target.value, answer: page.answerRecord });
+        render();
+      } else {
+        recordInteraction("changed-value", { id: target.id || target.dataset.quick || target.dataset.strategy, value: target.type === "checkbox" ? target.checked : target.value });
+      }
+      store();
+    }
+    function logHelp() {
+      const page = currentPage();
+      page.helpCount += 1;
+      page.helpHistory.push({ at: new Date().toISOString(), support: page.teacherSupport });
+      recordInteraction("teacher-help", { helpCount: page.helpCount, support: page.teacherSupport });
+      store();
+    }
+    function fillNetlifyFields() {
+      saveCurrentPageTime();
+      const pages = state.pages.map(page => ({ ...page, pageSeconds: page.pageSeconds + Math.floor((Date.now() - page.pageStartedAt) / 1000) }));
+      const completePages = pages.filter(page => page.isCorrect).length;
+      const summary = { project: PROJECT_ID, barcode: "P26-CATMAZEPRE2", studentId: state.studentId, grade: state.grade, totalSeconds: state.totalSeconds, completePages, totalPages: pages.length, finishedAt: state.finishedAt, submittedComplete: completePages === pages.length };
+      el.netlifyStudentId.value = state.studentId;
+      el.netlifyGrade.value = state.grade;
+      el.netlifySummary.value = JSON.stringify(summary);
+      el.netlifyPages.value = JSON.stringify(pages);
+      el.netlifyInteractions.value = JSON.stringify(state.interactions);
+    }
+    function submitWork(event) {
+      const unfinished = state.pages.some(page => !page.isCorrect);
+      if (unfinished) {
+        const code = prompt("Teacher override required to submit unfinished work:");
+        if (code !== TEACHER_CODE) {
+          event.preventDefault();
+          recordInteraction("submit-blocked", { reason: "unfinished-without-code" });
+          store();
+          return;
+        }
+      }
+      state.finishedAt = new Date().toISOString();
+      recordInteraction("submit", { unfinished });
+      fillNetlifyFields();
+      store();
+    }
+    function reportHtml(kind) {
+      fillNetlifyFields();
+      return `<!doctype html><title>${PROJECT_ID} ${kind}</title><style>body{font-family:Century Gothic,Arial,sans-serif;padding:18px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #222;padding:6px;text-align:left}pre{white-space:pre-wrap}</style><h1>${PROJECT_ID} ${kind}</h1><p>Student: ${state.studentId} | Grade: ${state.grade}</p><table><thead><tr><th>Page</th><th>Page Time</th><th>Project Time</th><th>Problem</th><th>Answer</th><th>Correct</th><th>Attempts</th><th>Comments</th></tr></thead><tbody>${state.pages.map(page => `<tr><td>${page.page}</td><td>${formatTime(page.pageSeconds || 0)}</td><td>${formatTime((state.totalSeconds !== undefined ? state.totalSeconds : state.totalElapsed) || 0)}</td><td>${page.a} + ${page.b}</td><td>${page.answerRecord || ""}</td><td>${page.isCorrect ? "Yes" : "No"}</td><td>${page.attempts}</td><td>${page.teacherComments || ""}</td></tr>`).join("")}</tbody></table><h2>Interactions</h2><pre>${JSON.stringify(state.interactions, null, 2)}</pre>`;
+    }
+    function openReport(kind) { const win = window.open("", "_blank"); if (!win) return; win.document.write(reportHtml(kind)); win.document.close(); }
+    function resetWork() {
+      if (!confirm("Reset all CatMazePre2 work for this student?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = freshState(); pageIndex = 0;
+      el.startScreen.classList.remove("hidden"); el.app.classList.remove("ready");
+    }
+    function startApp(studentId, grade) {
+      state.studentId = studentId; state.grade = grade;
+      el.startScreen.classList.add("hidden"); el.app.classList.add("ready");
+      renderPageOptions(); render();
+      clearInterval(totalTimerId);
+      totalTimerId = setInterval(() => { updateTimers(); store(); }, 1000);
+      store();
+    }
+
+    makeOptions(el.answerTens); makeOptions(el.answerOnes);
+    el.startForm.addEventListener("submit", event => { event.preventDefault(); startApp(el.studentCode.value.trim(), el.gradeLevel.value); recordInteraction("student-start", { studentId: state.studentId, grade: state.grade }); });
+    el.backBtn.addEventListener("click", () => goToPage(pageIndex - 1));
+    el.nextBtn.addEventListener("click", () => goToPage(pageIndex + 1));
+    el.pageSelect.addEventListener("change", event => goToPage(Number(event.target.value)));
+    el.checkPage.addEventListener("click", checkPage);
+    el.resetBtn.addEventListener("click", resetWork);
+    el.clearBlocks.addEventListener("click", clearBlocks);
+    el.logHelp.addEventListener("click", logHelp);
+    [el.teacherSupport, el.assessmentType, el.answerTens, el.answerOnes].forEach(input => input.addEventListener("change", saveAdminInput));
+    [el.teacherComments, el.studentReflection].forEach(input => input.addEventListener("input", saveAdminInput));
+    document.querySelectorAll("[data-quick], [data-strategy]").forEach(box => box.addEventListener("change", saveAdminInput));
+    el.bankTen.addEventListener("dragstart", event => { dragData = { source: "bank", kind: "ten" }; event.dataTransfer.setData("text/plain", JSON.stringify(dragData)); recordInteraction("word-bank-click", { kind: "ten", mode: "drag-start" }); });
+    el.bankOne.addEventListener("dragstart", event => { dragData = { source: "bank", kind: "one" }; event.dataTransfer.setData("text/plain", JSON.stringify(dragData)); recordInteraction("word-bank-click", { kind: "one", mode: "drag-start" }); });
+    el.bankTen.addEventListener("click", () => { recordInteraction("word-bank-click", { kind: "ten", mode: "click-no-add" }); });
+    el.bankOne.addEventListener("click", () => { recordInteraction("word-bank-click", { kind: "one", mode: "click-no-add" }); });
+    pads.forEach(padId => {
+      el[padId].addEventListener("dragover", event => { event.preventDefault(); el[padId].classList.add("hot"); });
+      el[padId].addEventListener("dragleave", () => el[padId].classList.remove("hot"));
+      el[padId].addEventListener("drop", event => {
+        event.preventDefault(); el[padId].classList.remove("hot");
+        const data = dragData || JSON.parse(event.dataTransfer.getData("text/plain") || "{}");
+        if (!data.kind) return;
+        if (data.source === "pad") removeBlock(data.id);
+        addBlock(data.kind, padId);
+        dragData = null;
+      });
+    });
+    document.addEventListener("click", handlePadActivation, true);
+    el.removeZone.addEventListener("dragover", event => { event.preventDefault(); el.removeZone.classList.add("hot"); });
+    el.removeZone.addEventListener("dragleave", () => el.removeZone.classList.remove("hot"));
+    el.removeZone.addEventListener("drop", event => {
+      event.preventDefault(); el.removeZone.classList.remove("hot");
+      const data = dragData || JSON.parse(event.dataTransfer.getData("text/plain") || "{}");
+      if (data.source === "pad") removeBlock(data.id);
+      dragData = null;
+    });
+    el.bank.addEventListener("dragover", event => {
+      if (!dragData || dragData.source !== "pad") return;
+      event.preventDefault();
+      el.removeZone.classList.add("hot");
+    });
+    el.bank.addEventListener("dragleave", event => {
+      if (!el.bank.contains(event.relatedTarget)) el.removeZone.classList.remove("hot");
+    });
+    el.bank.addEventListener("drop", event => {
+      if (!dragData || dragData.source !== "pad") return;
+      event.preventDefault();
+      el.removeZone.classList.remove("hot");
+      removeBlock(dragData.id);
+      dragData = null;
+    });
+    el.pdpReport.addEventListener("click", () => { const code = prompt("Teacher code required to view PDP Report:"); if (code === TEACHER_CODE) openReport("PDP Report"); });
+    el.pdfSnaps.addEventListener("click", () => { const code = prompt("Teacher override code required for PDF Snaps:"); if (code === TEACHER_CODE) { openReport("PDF Snaps"); setTimeout(() => window.print(), 100); } });
+
+function p26SubmitOnly(event){
+  if(!confirm("Are you sure you want to submit your work?")){ event.preventDefault(); return; }
+  try{ if(typeof saveAdmin==="function") saveAdmin(); }catch(e){}
+  try{ if(typeof saveAdminFields==="function") saveAdminFields(); }catch(e){}
+  try{ if(typeof saveAdminInput==="function") saveAdminInput({target: document.getElementById("teacherComments")}); }catch(e){}
+  try{ if(typeof savePageAdmin==="function") savePageAdmin(); }catch(e){}
+  try{ if(typeof saveTime==="function") saveTime(); }catch(e){}
+  try{ if(typeof savePageTime==="function") savePageTime(); }catch(e){}
+  try{ if(typeof state!=="undefined" && state){ state.finishedAt = new Date().toISOString(); } }catch(e){}
+  try{ if(typeof recordInteraction==="function") recordInteraction("submit", { normalPost:true }); }catch(e){}
+  try{ if(typeof fillNetlifyFields==="function") fillNetlifyFields(); }catch(e){}
+  try{ if(typeof fillNetlify==="function") fillNetlify(); }catch(e){}
+  try{ if(typeof syncHiddenFields==="function") syncHiddenFields(); }catch(e){}
+  try{ if(typeof store==="function") store(); }catch(e){}
+  try{ if(typeof saveState==="function") saveState(); }catch(e){}
+}
+
+el.netlifyForm.addEventListener("submit", p26SubmitOnly);
+    
+  </script>
+<script>
+(function(){
+  if (document.querySelector(".pre2-code-panel")) return;
+  const codes = [
+    ["1847","ðŸ±"],["7128","ðŸŽˆ"],["4561","ðŸŒ¼"],["1472","ðŸš©"],
+    ["6259","â­"],["9034","ðŸŽ"],["2865","ðŸš²"],["5391","ðŸŒ™"],
+    ["8206","ðŸ§©"],["3715","âš½"],["6942","ðŸ€"],["2580","ðŸš€"],
+    ["4319","ðŸŽ¨"],["7604","ðŸŒ»"],["9152","ðŸŽµ"],["3086","ðŸ’Ž"],
+    ["5720","ðŸª"],["8461","ðŸšŒ"],["1095","ðŸŒˆ"],["6308","ðŸ›´"],
+    ["2917","ðŸ€"],["5043","ðŸª"],["8672","ðŸŽ¯"],["3496","ðŸ“˜"]
+  ];
+  const start = document.querySelector("#startScreen") || document.querySelector(".start-screen") || document.querySelector(".start");
+  if (!start) return;
+  const host = start.querySelector("form") || start.querySelector(".start-card") || start;
+  const panel = document.createElement("div");
+  panel.className = "pre2-code-panel";
+  panel.setAttribute("aria-label","Student code buttons");
+  codes.forEach(([code,emoji]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pre2-code-choice";
+    button.innerHTML = code + "<span>" + emoji + "</span>";
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".pre2-code-choice").forEach(b => b.classList.remove("selected"));
+      button.classList.add("selected");
+      const input = document.querySelector("#studentCode") || document.querySelector("input[type=text]");
+      if (input) {
+        input.value = code;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      const grade = document.querySelector("#gradeLevel");
+      if (grade && !grade.value) {
+        grade.value = grade.options[1]?.value || grade.options[0]?.value || "";
+        grade.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      const form = document.querySelector("#startForm") || start.querySelector("form");
+      if (form) {
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      } else {
+        const startButton = [...start.querySelectorAll("button")].find(b => /start|enter|begin/i.test(b.textContent));
+        if (startButton) startButton.click();
+      }
+    });
+    panel.appendChild(button);
+  });
+  host.appendChild(panel);
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- PRE2_UNIFORM_ENTRY_START -->
+<style>
+  #startScreen, .start-screen, .start {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+    min-height: 100vh !important;
+    height: 100vh !important;
+    padding: 10px !important;
+    overflow: hidden !important;
+    display: grid !important;
+    place-items: center !important;
+    background: #eef8ff !important;
+  }
+  #startScreen.hidden, .start-screen.hidden, .start.hidden {
+    display: none !important;
+  }
+  #startScreen .start-card, .start-screen .start-card, .start .start-card,
+  #startScreen form, .start-screen form, .start form {
+    width: min(1080px, 98vw) !important;
+    max-height: 96vh !important;
+    overflow: hidden !important;
+    border: 4px solid #202020 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 8px 8px 0 #a9d8ef !important;
+    padding: 12px !important;
+    display: grid !important;
+    grid-template-columns: 260px 1fr !important;
+    grid-template-rows: auto 1fr !important;
+    gap: 10px 14px !important;
+    align-items: start !important;
+  }
+  #startScreen .title, #startScreen .start-title,
+  .start-screen .title, .start-screen .start-title,
+  .start .title, .start .start-title {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 0 0 8px 0 !important;
+    border-bottom: 4px solid #202020 !important;
+  }
+  #startScreen .title img, #startScreen .start-title img,
+  .start-screen .title img, .start-screen .start-title img,
+  .start .title img, .start .start-title img {
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    object-fit: contain !important;
+  }
+  #startScreen h1, .start-screen h1, .start h1 {
+    font-size: clamp(32px, 5vw, 50px) !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    color: #202020 !important;
+  }
+  #startScreen .entry-left, .start-screen .entry-left, .start .entry-left,
+  #startScreen .start-row, .start-screen .start-row, .start .start-row {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    align-content: start !important;
+  }
+  #startScreen label, .start-screen label, .start label {
+    font-size: 22px !important;
+    font-weight: 900 !important;
+    display: grid !important;
+    gap: 5px !important;
+  }
+  #studentCode {
+    width: 100% !important;
+    height: 58px !important;
+    border: 4px solid #202020 !important;
+    background: #fff !important;
+    font-size: 32px !important;
+    font-weight: 900 !important;
+    text-align: center !important;
+  }
+  #startScreen #gradeLevel, .start-screen #gradeLevel, .start #gradeLevel,
+  #startScreen label:has(#gradeLevel), .start-screen label:has(#gradeLevel), .start label:has(#gradeLevel),
+  #startScreen #startBtn, .start-screen #startBtn, .start #startBtn,
+  #startScreen button[type="submit"], .start-screen button[type="submit"], .start button[type="submit"],
+  #startScreen .hint, .start-screen .hint, .start .hint {
+    display: none !important;
+  }
+  #codeGrid, .code-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(90px, 1fr)) !important;
+    gap: 8px !important;
+    align-content: start !important;
+    overflow: hidden !important;
+  }
+  #startScreen .pre2-entry-number,
+  #startScreen .code-choice,
+  #startScreen .code-btn,
+  #startScreen .car-choice,
+  .start-screen .pre2-entry-number,
+  .start-screen .code-choice,
+  .start-screen .code-btn,
+  .start-screen .car-choice,
+  .start .pre2-entry-number,
+  .start .code-choice,
+  .start .code-btn,
+  .start .car-choice {
+    appearance: none !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    font-size: clamp(25px, 3vw, 36px) !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    color: #111 !important;
+    cursor: pointer !important;
+    display: grid !important;
+    place-items: center !important;
+    text-align: center !important;
+  }
+  #startScreen .pre2-entry-number:hover,
+  #startScreen .pre2-entry-number.selected,
+  #startScreen .code-choice:hover,
+  #startScreen .code-choice.selected,
+  #startScreen .code-btn:hover,
+  #startScreen .code-btn.selected,
+  #startScreen .car-choice:hover,
+  #startScreen .car-choice.selected {
+    color: #0b6b2f !important;
+    text-decoration: underline !important;
+    outline: none !important;
+  }
+  #startScreen .pre2-entry-number img,
+  #startScreen .code-choice img,
+  #startScreen .code-btn img,
+  #startScreen .car-choice img,
+  #startScreen .pre2-entry-number small,
+  #startScreen .code-choice small,
+  #startScreen .code-btn small,
+  #startScreen .car-choice small,
+  #startScreen .pre2-entry-number span,
+  #startScreen .code-choice span,
+  #startScreen .code-btn span,
+  #startScreen .car-choice span {
+    display: none !important;
+  }
+  @media (max-width: 760px) {
+    #startScreen .start-card, .start-screen .start-card, .start .start-card,
+    #startScreen form, .start-screen form, .start form {
+      grid-template-columns: 210px 1fr !important;
+      padding: 8px !important;
+      gap: 8px !important;
+    }
+    #codeGrid, .code-grid {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 5px !important;
+    }
+    #startScreen .pre2-entry-number,
+    #startScreen .code-choice,
+    #startScreen .code-btn,
+    #startScreen .car-choice {
+      min-height: 35px !important;
+      height: 35px !important;
+      font-size: 23px !important;
+    }
+  }
+</style>
+<script>
+(function(){
+  var CODES = ["1847","7128","4561","1472","9350","2684","5093","6217","8034","3905","2749","8156","6420","5308","9712","1086","3497","7862","2059","4618","9270","6831","7504","3129"];
+  var pre2EnteredThisSession = false;
+  function q(sel, root){ return (root || document).querySelector(sel); }
+  function qa(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function startRoot(){ return q("#startScreen") || q(".start-screen") || q(".start"); }
+  function ensureCodeGrid(root){
+    var grid = q("#codeGrid", root) || q(".code-grid", root);
+    if (!grid) {
+      grid = document.createElement("div");
+      grid.id = "codeGrid";
+      grid.className = "code-grid";
+      (q(".start-card", root) || q("form", root) || root).appendChild(grid);
+    }
+    var buttons = qa(".pre2-entry-number,.code-choice,.code-btn,.car-choice,[data-code]", grid);
+    if (buttons.length !== CODES.length) {
+      grid.innerHTML = "";
+      CODES.forEach(function(code){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pre2-entry-number code-choice";
+        b.dataset.code = code;
+        b.textContent = code;
+        grid.appendChild(b);
+      });
+    } else {
+      buttons.forEach(function(b, i){
+        var code = b.dataset.code || (b.textContent || "").match(/\d{4}/)?.[0] || CODES[i];
+        b.dataset.code = code;
+        b.classList.add("pre2-entry-number");
+        b.textContent = code;
+      });
+    }
+    return grid;
+  }
+  function enterProject(code, root, button){
+    pre2EnteredThisSession = true;
+    var input = q("#studentCode") || q("input[readonly]", root) || q("input", root);
+    if (input) {
+      input.value = code;
+      input.dispatchEvent(new Event("input", { bubbles:true }));
+      input.dispatchEvent(new Event("change", { bubbles:true }));
+    }
+    qa(".pre2-entry-number,.code-choice,.code-btn,.car-choice", root).forEach(function(b){ b.classList.remove("selected"); });
+    if (button) button.classList.add("selected");
+    setTimeout(function(){
+      var app = q("#app");
+      if (app && !app.classList.contains("hidden")) return;
+      var startButton = q("#startBtn", root) || q("button[type=submit]", root);
+      var form = q("#startForm", root) || q("form", root);
+      if (startButton) startButton.click();
+      else if (form) form.dispatchEvent(new Event("submit", { bubbles:true, cancelable:true }));
+      setTimeout(function(){
+        var app = q("#app");
+        if (app && app.classList.contains("hidden")) {
+          app.classList.remove("hidden");
+        }
+        root.classList.add("hidden");
+      }, 80);
+    }, 20);
+  }
+  function enforceEntryGate(){
+    var root = startRoot();
+    if (!root) return;
+    var app = q("#app");
+    var input = q("#studentCode") || q("input[readonly]", root) || q("input", root);
+    if (!pre2EnteredThisSession) {
+      if (input) {
+        input.value = "";
+        input.dispatchEvent(new Event("input", { bubbles:true }));
+        input.dispatchEvent(new Event("change", { bubbles:true }));
+      }
+      root.classList.remove("hidden");
+      root.style.display = "grid";
+      if (app) app.classList.add("hidden");
+    }
+  }
+  function wire(){
+    var root = startRoot();
+    if (!root) return;
+    var grid = ensureCodeGrid(root);
+    enforceEntryGate();
+    if (root.dataset.pre2UniformEntryWired === "1") return;
+    root.dataset.pre2UniformEntryWired = "1";
+    root.addEventListener("click", function(e){
+      var button = e.target.closest(".pre2-entry-number,.code-choice,.code-btn,.car-choice,[data-code]");
+      if (!button || !root.contains(button)) return;
+      var code = button.dataset.code || (button.textContent || "").match(/\d{4}/)?.[0];
+      if (!code) return;
+      e.preventDefault();
+      e.stopPropagation();
+      enterProject(code, root, button);
+    }, true);
+    grid.addEventListener("click", function(){ setTimeout(function(){ ensureCodeGrid(root); }, 25); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
+  setTimeout(enforceEntryGate, 120);
+  setTimeout(enforceEntryGate, 500);
+})();
+</script>
+<!-- PRE2_UNIFORM_ENTRY_END -->
+
+
+
+
+
+<script id="pre2-landing-number-autostart">
+(function(){
+  function getSid(){
+    var params=new URLSearchParams(location.search);
+    return params.get("student_id") || sessionStorage.getItem("pre2StudentId") || localStorage.getItem("pre2StudentId") || "";
+  }
+  function setStudentFields(sid){
+    ["studentCode","studentId","studentIdInput"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){el.value=sid;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}
+    });
+  }
+  function clickMatchingCode(sid){
+    var buttons=Array.from(document.querySelectorAll("#codeGrid button, .code-grid button, .code-choice, .code-btn, .pre2-entry-number, [data-code]"));
+    var match=buttons.find(function(b){return (b.dataset&&b.dataset.code===sid)||(b.textContent||"").indexOf(sid)!==-1;})||buttons[0];
+    if(match){match.click();return true;}
+    return false;
+  }
+  function showApp(){
+    var app=document.getElementById("app")||document.querySelector(".app");
+    var start=document.getElementById("startScreen")||document.querySelector(".start-screen")||document.querySelector(".start");
+    if(app) app.classList.remove("hidden");
+    if(start) start.classList.add("hidden");
+  }
+  function run(tries){
+    var sid=getSid();
+    if(!sid) return;
+    sessionStorage.setItem("pre2StudentId",sid);
+    localStorage.setItem("pre2StudentId",sid);
+    setStudentFields(sid);
+    if(clickMatchingCode(sid)){setTimeout(showApp,80);return;}
+    if(tries<30) setTimeout(function(){run(tries+1);},100);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){run(0);}); else run(0);
+})();
+</script>
+<script id="pre2-finished-marker">
+(function(){
+  var FILE="catmazepre2.html";
+  function mark(){
+    try{
+      var finished=JSON.parse(localStorage.getItem("pre2Finished")||"{}");
+      finished[FILE]=true;
+      localStorage.setItem("pre2Finished",JSON.stringify(finished));
+      sessionStorage.setItem("p26-pre2-last-submitted-project",FILE);
+    }catch(e){}
+  }
+  document.addEventListener("submit",function(e){
+    if(e.target&&e.target.id==="netlifySubmissionForm") mark();
+  },true);
+})();
+</script>
+</body></html>
+
+
+
+
+
